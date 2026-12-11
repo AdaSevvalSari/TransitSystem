@@ -40,3 +40,8 @@ Projede verdiğim önemli kararları ve nedenlerini burada tutuyorum.
 
 - **Karar:** Uygulama açılırken PostgreSQL'e bir bağlantı açılıp kapatılıyor, sonuç loglanıyor.
 - **Neden:** Bağlantı ayarı yanlışsa bunu ilk istekte değil, uygulama açılır açılmaz görmek için.
+
+## 8. Health check (raporda yok, ekstra)
+
+- **Karar:** `/health` adresi eklendi, uygulama ayaktaysa `Healthy` döner.
+- **Neden:** Şablon dosyaları silindikten sonra API'de test edilecek bir adres kalmadı. İlk controller'lar gelene kadar uygulamanın çalışıp çalışmadığını buradan kontrol ediyorum.

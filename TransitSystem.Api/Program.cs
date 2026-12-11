@@ -30,6 +30,9 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod());
 });
 
+// Health check: /health adresi uygulama ayaktaysa "Healthy" döner
+builder.Services.AddHealthChecks();
+
 var app = builder.Build();
 
 // Gün 1 kabul kriteri: PostgreSQL bağlantısını uygulama açılışında doğrula ve sonucu logla.
@@ -62,5 +65,6 @@ app.UseCors("Frontend");
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHealthChecks("/health");
 
 app.Run();
