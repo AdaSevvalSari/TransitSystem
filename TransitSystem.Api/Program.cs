@@ -12,8 +12,10 @@ builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfigurati
     .WriteTo.Console());
 
 // Veritabanı: bağlantı dizesi User Secrets'tan gelir (appsettings dosyalarında şifre tutulmaz).
+// Tablo ve sütun adları rapordaki gibi snake_case olur (RouteDirection -> route_directions).
 builder.Services.AddDbContext<TransitDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+           .UseSnakeCaseNamingConvention());
 
 builder.Services.AddControllers();
 

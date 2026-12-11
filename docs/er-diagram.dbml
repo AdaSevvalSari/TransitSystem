@@ -1,0 +1,180 @@
+// Toplu Taşıma Takip ve Ulaşım Kartı Sistemi - ER Diyagramı
+// https://dbdiagram.io adresine yapıştırılarak çizilir.
+
+Project TransitSystem {
+  database_type: 'PostgreSQL'
+}
+
+// =====================================================
+// BÖLÜM A - Hat ve Canlı Araç Takibi
+// =====================================================
+
+Table routes {
+  id         serial       [pk]
+  code       varchar(10)  [not null, unique, note: 'Örn: T1']
+  name       varchar(150) [not null, note: 'Örn: Merkez - Sanayi']
+  color      varchar(7)   [default: '#1976d2', note: 'Haritadaki çizgi rengi']
+  is_active  boolean      [not null, default: true]
+  created_at timestamptz  [not null, default: `now()`]
+
+  Note: 'Hat'
+}
+
+Table route_directions {
+  id        serial       [pk]
+  route_id  int          [not null]
+  direction smallint     [not null, note: '0 = gidiş, 1 = dönüş (CHECK: direction IN (0,1))']
+  name      varchar(150) [not null, note: 'Örn: Merkez -> Sanayi']
+
+  indexes {
+    (route_id, direction) [unique, name: 'uq_route_direction']
+  }
+
+  Note: 'Hattın yönü (gidiş / dönüş)'
+}
+
+Table stops {
+  id         serial             [pk]
+  code       varchar(20)        [not null, unique]
+  name       varchar(150)       [not null]
+  latitude   "double precision" [not null]
+  longitude  "double precision" [not null]
+  created_at timestamptz        [not null, default: `now()`]
+
+  Note: 'Durak (bağımsız varlık; birden fazla hatta ait olabilir)'
+}
+
+Table route_stops {
+  id                 serial [pk]
+  route_direction_id int    [not null]
+  stop_id            int    [not null]
+  sequence_no        int    [not null]
+
+  indexes {
+    (route_direction_id, sequence_no) [unique, name: 'uq_route_stop_seq']
+  }
+
+  Note: 'Hattın bir yönüne bağlı sıralı duraklar'
+}
+
+Table route_paths {
+  id                 bigserial          [pk]
+  route_direction_id int                [not null]
+  sequence_no        int                [not null]
+  latitude           "double precision" [not null]
+  longitude          "double precision" [not null]
+
+  indexes {
+    (route_direction_id, sequence_no) [unique, name: 'uq_route_path_seq']
+  }
+
+  Note: 'Güzergâh çizgisi (haritada polyline olarak çizilecek ara noktalar)'
+}
+
+Table buses {
+  id        serial      [pk]
+  plate     varchar(15) [not null, unique, note: 'Örn: 34 ABC 123']
+  route_id  int         [not null]
+  direction smallint    [not null, default: 0]
+  is_active boolean     [not null, default: true]
+
+  Note: 'Otobüs'
+}
+
+Table bus_positions {
+  id          bigserial          [pk]
+  bus_id      int                [not null]
+  latitude    "double precision" [not null]
+  longitude   "double precision" [not null]
+  heading     "double precision" [note: '0-360 derece, ikonun yönü için']
+  speed_kmh   "double precision"
+  direction   smallint           [not null]
+  recorded_at timestamptz        [not null, default: `now()`]
+
+  indexes {
+    (bus_id, `recorded_at DESC`) [name: 'ix_bus_positions_bus_time']
+  }
+
+  Note: 'Konum geçmişi (simülasyon buraya kayıt atacak)'
+}
+
+// =====================================================
+// BÖLÜM B - Ulaşım Kartı Yönetimi
+// =====================================================
+
+Table card_types {
+  id          serial        [pk]
+  code        varchar(20)   [not null, unique, note: 'FULL, STUDENT, SENIOR']
+  name        varchar(100)  [not null]
+  fare_amount numeric(10,2) [not null, note: 'Biniş ücreti']
+  max_balance numeric(10,2) [not null, default: 1000.00]
+
+  Note: 'Kart tipi ve tarife'
+}
+
+Table cards {
+  id           serial        [pk]
+  card_number  varchar(16)   [not null, unique, note: '16 haneli']
+  holder_name  varchar(150)
+  card_type_id int           [not null]
+  balance      numeric(10,2) [not null, default: 0, note: 'CHECK: balance >= 0 (ck_balance_non_negative)']
+  status       varchar(20)   [not null, default: 'ACTIVE', note: 'ACTIVE | BLOCKED | LOST']
+  created_at   timestamptz   [not null, default: `now()`]
+
+  Note: 'Ulaşım kartı'
+}
+
+Table card_transactions {
+  id               bigserial     [pk]
+  card_id          int           [not null]
+  transaction_type varchar(20)   [not null, note: 'LOAD | SPEND | REFUND']
+  amount           numeric(10,2) [not null, note: 'CHECK: amount > 0 (ck_amount_positive)']
+  balance_before   numeric(10,2) [not null]
+  balance_after    numeric(10,2) [not null]
+  bus_id           int           [note: 'Harcamaysa hangi otobüste']
+  route_id         int
+  description      varchar(250)
+  created_at       timestamptz   [not null, default: `now()`]
+
+  indexes {
+    (card_id, `created_at DESC`) [name: 'ix_card_tx_card_time']
+  }
+
+  Note: 'Kart hareketleri (yükleme / harcama / iade)'
+}
+
+// =====================================================
+// İlişkiler
+// =====================================================
+
+Ref: route_directions.route_id > routes.id [delete: cascade]
+Ref: route_stops.route_direction_id > route_directions.id [delete: cascade]
+Ref: route_stops.stop_id > stops.id
+Ref: route_paths.route_direction_id > route_directions.id [delete: cascade]
+Ref: buses.route_id > routes.id
+Ref: bus_positions.bus_id > buses.id [delete: cascade]
+
+Ref: cards.card_type_id > card_types.id
+Ref: card_transactions.card_id > cards.id
+Ref: card_transactions.bus_id > buses.id
+Ref: card_transactions.route_id > routes.id
+
+// =====================================================
+// Gruplar (diyagramda renkli kutu olarak görünür)
+// =====================================================
+
+TableGroup bolum_a_hat_ve_takip {
+  routes
+  route_directions
+  stops
+  route_stops
+  route_paths
+  buses
+  bus_positions
+}
+
+TableGroup bolum_b_kart {
+  card_types
+  cards
+  card_transactions
+}
