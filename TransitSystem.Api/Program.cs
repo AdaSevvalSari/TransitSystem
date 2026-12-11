@@ -1,0 +1,66 @@
+using Microsoft.EntityFrameworkCore;
+using Serilog;
+using TransitSystem.Infrastructure.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Loglama: Serilog, ayarları appsettings.json içindeki "Serilog" bölümünden okur.
+builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfiguration
+    .ReadFrom.Configuration(builder.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext()
+    .WriteTo.Console());
+
+// Veritabanı: bağlantı dizesi User Secrets'tan gelir (appsettings dosyalarında şifre tutulmaz).
+builder.Services.AddDbContext<TransitDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddControllers();
+
+// Swagger (Swashbuckle)
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+// CORS (Rapor 2.7): frontend'in API'ye erişebilmesi için
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins("http://localhost:5173", "http://localhost:3000")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
+
+var app = builder.Build();
+
+// Gün 1 kabul kriteri: PostgreSQL bağlantısını uygulama açılışında doğrula ve sonucu logla.
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<TransitDbContext>();
+    try
+    {
+        await db.Database.OpenConnectionAsync();
+        await db.Database.CloseConnectionAsync();
+        app.Logger.LogInformation("PostgreSQL bağlantısı başarılı: {Database}", db.Database.GetDbConnection().Database);
+    }
+    catch (Exception ex)
+    {
+        app.Logger.LogError(ex, "PostgreSQL bağlantısı kurulamadı.");
+    }
+}
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseHttpsRedirection();
+
+// Rapor 2.7: app.Build() sonrası, MapControllers'dan önce
+app.UseCors("Frontend");
+
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();

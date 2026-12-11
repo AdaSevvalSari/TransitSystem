@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="TransitSystem.Api/TransitSystem.Api.csproj" />
+  <Project Path="TransitSystem.Core/TransitSystem.Core.csproj" />
+  <Project Path="TransitSystem.Infrastructure/TransitSystem.Infrastructure.csproj" />
+  <Project Path="TransitSystem.Tests/TransitSystem.Tests.csproj" />
+</Solution>
