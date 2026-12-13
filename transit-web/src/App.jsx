@@ -1,12 +1,89 @@
-import { MapContainer, TileLayer } from 'react-leaflet'
+import { useMemo, useState } from 'react'
+import './App.css'
+import AppHeader from './components/AppHeader'
+import MapLegend from './components/MapLegend'
+import RouteMap from './components/RouteMap'
+import RouteSidebar from './components/RouteSidebar'
+import StatusMessage from './components/StatusMessage'
+import { DEFAULT_ROUTE_COLOR, DIRECTION, RETURN_COLOR } from './constants'
+import { useRouteData } from './hooks/useRouteData'
+import { useRoutes } from './hooks/useRoutes'
+import { mergeStops } from './utils/stops'
 
 export default function App() {
-  return (
-    <MapContainer center={[41.0, 28.65]} zoom={12} style={{ height: '100%' }}>
-      <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları'
-      />
-    </MapContainer>
+  const routesState = useRoutes()
+  const [selectedRouteId, setSelectedRouteId] = useState(null)
+  const routeId = selectedRouteId ?? routesState.routes[0]?.id ?? null
+
+  const { route, directions, loading, error, reload } = useRouteData(routeId)
+  const [activeDirection, setActiveDirection] = useState(DIRECTION.OUTBOUND)
+  const [focus, setFocus] = useState(null)
+
+  const stops = useMemo(() => mergeStops(directions), [directions])
+  const colors = useMemo(
+    () => ({
+      [DIRECTION.OUTBOUND]: route?.color ?? DEFAULT_ROUTE_COLOR,
+      [DIRECTION.RETURN]: RETURN_COLOR,
+    }),
+    [route],
   )
+
+  const handleStopClick = (stopId) => setFocus({ stopId, at: Date.now() })
+
+  const handleSelectRoute = (id) => {
+    setSelectedRouteId(id)
+    setActiveDirection(DIRECTION.OUTBOUND)
+    setFocus(null)
+  }
+
+  return (
+    <div className="app">
+      <AppHeader routes={routesState.routes} selectedRouteId={routeId} onSelectRoute={handleSelectRoute} />
+
+      <main className="app-body">
+        {route ? (
+          <RouteSidebar
+            route={route}
+            directions={directions}
+            stopCount={stops.length}
+            colors={colors}
+            activeDirection={activeDirection}
+            onDirectionChange={setActiveDirection}
+            onStopClick={handleStopClick}
+          />
+        ) : (
+          <aside className="sidebar" />
+        )}
+
+        <section className="map-area">
+          <RouteMap
+            directions={directions}
+            stops={stops}
+            colors={colors}
+            activeDirection={activeDirection}
+            focus={focus}
+          />
+          {directions.length > 0 && <MapLegend directions={directions} colors={colors} />}
+          <MapOverlay routesState={routesState} loading={loading} error={error} onRetry={reload} />
+        </section>
+      </main>
+    </div>
+  )
+}
+
+/** Harita üzerinde yükleniyor / hata / boş durum kartı. */
+function MapOverlay({ routesState, loading, error, onRetry }) {
+  let content = null
+
+  if (routesState.error) {
+    content = <StatusMessage type="error" title="Hatlar yüklenemedi" message={routesState.error} onRetry={routesState.reload} />
+  } else if (error) {
+    content = <StatusMessage type="error" title="Hat bilgisi yüklenemedi" message={error} onRetry={onRetry} />
+  } else if (routesState.loading || loading) {
+    content = <StatusMessage type="loading" title="Hat bilgileri yükleniyor…" />
+  } else if (routesState.routes.length === 0) {
+    content = <StatusMessage title="Henüz hat yok" message="Swagger üzerinden bir hat ekleyin." />
+  }
+
+  return content && <div className="map-overlay">{content}</div>
 }

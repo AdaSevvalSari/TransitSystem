@@ -1,0 +1,136 @@
+import { useEffect, useRef } from 'react'
+import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet'
+import { DIRECTION_LABELS, INITIAL_MAP_CENTER, INITIAL_MAP_ZOOM, SHARED_STOP_COLOR } from '../constants'
+
+const toLatLng = (point) => [point.latitude, point.longitude]
+
+/** Veri gelince haritayı hattın tamamı görünecek şekilde yakınlaştırır. */
+function FitToRoute({ directions }) {
+  const map = useMap()
+
+  useEffect(() => {
+    const points = directions.flatMap((d) => d.path.map(toLatLng))
+    if (points.length > 0) {
+      map.fitBounds(points, { padding: [48, 48] })
+    }
+  }, [directions, map])
+
+  return null
+}
+
+/** Yan panelden bir durak seçilince haritayı o durağa götürür ve popup'ını açar. */
+function FocusOnStop({ focus, markerRefs }) {
+  const map = useMap()
+
+  useEffect(() => {
+    if (!focus) return
+    const marker = markerRefs.current.get(focus.stopId)
+    if (!marker) return
+
+    map.once('moveend', () => marker.openPopup())
+    map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 16), { duration: 0.6 })
+  }, [focus, map, markerRefs])
+
+  return null
+}
+
+/**
+ * Harita: gidiş ve dönüş güzergâhı farklı renkte çizgi, duraklar işaret + popup (durak adı, sıra no).
+ * Seçili yön öne çıkar, diğeri soluk görünür.
+ */
+export default function RouteMap({ directions, stops, colors, activeDirection, focus }) {
+  const markerRefs = useRef(new Map())
+
+  // Seçili yön en son çizilir ki diğerinin üstünde kalsın.
+  const orderedDirections = [...directions].sort(
+    (a, b) => (a.direction === activeDirection) - (b.direction === activeDirection),
+  )
+
+  return (
+    <MapContainer center={INITIAL_MAP_CENTER} zoom={INITIAL_MAP_ZOOM} className="map" zoomControl>
+      <TileLayer
+        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları'
+      />
+
+      {orderedDirections.map((d) => {
+        const isActive = d.direction === activeDirection
+        const positions = d.path.map(toLatLng)
+        return (
+          <FragmentLine
+            key={`${d.direction}-${isActive}`}
+            positions={positions}
+            color={colors[d.direction]}
+            isActive={isActive}
+          />
+        )
+      })}
+
+      {stops.map((stop) => {
+        const isShared = stop.visits.length > 1
+        const inActiveDirection = stop.visits.some((v) => v.direction === activeDirection)
+        const color = isShared ? SHARED_STOP_COLOR : colors[stop.visits[0].direction]
+
+        return (
+          <CircleMarker
+            key={stop.stopId}
+            ref={(marker) => {
+              if (marker) markerRefs.current.set(stop.stopId, marker)
+              else markerRefs.current.delete(stop.stopId)
+            }}
+            center={[stop.latitude, stop.longitude]}
+            radius={isShared ? 8 : 6}
+            pathOptions={{
+              color,
+              weight: 3,
+              fillColor: '#ffffff',
+              fillOpacity: 1,
+              opacity: inActiveDirection ? 1 : 0.45,
+            }}
+          >
+            <Tooltip direction="top" offset={[0, -8]}>
+              {stop.name}
+            </Tooltip>
+            <Popup>
+              <div className="stop-popup">
+                <div className="stop-popup__name">{stop.name}</div>
+                <div className="stop-popup__code">Durak kodu: {stop.code}</div>
+                <ul className="stop-popup__visits">
+                  {[...stop.visits]
+                    .sort((a, b) => a.direction - b.direction)
+                    .map((v) => (
+                      <li key={v.direction}>
+                        <span className="dot" style={{ background: colors[v.direction] }} />
+                        {DIRECTION_LABELS[v.direction]} · <strong>{v.sequenceNo}.</strong> durak
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            </Popup>
+          </CircleMarker>
+        )
+      })}
+
+      <FitToRoute directions={directions} />
+      <FocusOnStop focus={focus} markerRefs={markerRefs} />
+    </MapContainer>
+  )
+}
+
+/** Güzergâh çizgisi: altta beyaz kenar, üstte renkli çizgi (harita üzerinde daha net görünür). */
+function FragmentLine({ positions, color, isActive }) {
+  return (
+    <>
+      <Polyline
+        positions={positions}
+        interactive={false}
+        pathOptions={{ color: '#ffffff', weight: isActive ? 10 : 7, opacity: isActive ? 0.9 : 0.6 }}
+      />
+      <Polyline
+        positions={positions}
+        interactive={false}
+        pathOptions={{ color, weight: isActive ? 6 : 4, opacity: isActive ? 0.95 : 0.5 }}
+      />
+    </>
+  )
+}
