@@ -1,0 +1,414 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "yon": "gidis"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            28.61831,
+            41.000569
+          ],
+          [
+            28.621788,
+            40.999754
+          ],
+          [
+            28.62213,
+            41.00337
+          ],
+          [
+            28.625743,
+            41.003179
+          ],
+          [
+            28.632189,
+            41.003256
+          ],
+          [
+            28.632065,
+            41.008076
+          ],
+          [
+            28.629162,
+            41.008067
+          ],
+          [
+            28.629022,
+            41.011176
+          ],
+          [
+            28.628984,
+            41.012745
+          ],
+          [
+            28.62605,
+            41.014885
+          ],
+          [
+            28.62882,
+            41.02083
+          ],
+          [
+            28.631007,
+            41.019198
+          ],
+          [
+            28.639682,
+            41.015881
+          ],
+          [
+            28.654829,
+            41.010165
+          ],
+          [
+            28.667172,
+            41.005919
+          ],
+          [
+            28.677767,
+            41.005644
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "yon": "donus"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            28.677767,
+            41.005644
+          ],
+          [
+            28.677069,
+            41.001547
+          ],
+          [
+            28.679007,
+            40.992191
+          ],
+          [
+            28.675166,
+            40.990386
+          ],
+          [
+            28.667923,
+            40.990058
+          ],
+          [
+            28.667861,
+            40.988995
+          ],
+          [
+            28.665751,
+            40.989345
+          ],
+          [
+            28.6603,
+            40.989812
+          ],
+          [
+            28.653852,
+            40.989845
+          ],
+          [
+            28.648885,
+            40.984903
+          ],
+          [
+            28.636858,
+            40.983666
+          ],
+          [
+            28.621347,
+            40.988752
+          ],
+          [
+            28.616069,
+            40.990362
+          ],
+          [
+            28.617797,
+            40.992211
+          ],
+          [
+            28.618682,
+            40.996257
+          ],
+          [
+            28.617982,
+            40.999614
+          ],
+          [
+            28.61831,
+            41.000569
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Fabrikalar Caddesi",
+        "yon": "ortak",
+        "marker-color": "#d32f2f"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.61831,
+          41.000569
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Anadolu Caddesi",
+        "yon": "gidis",
+        "marker-color": "#1976d2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.626026,
+          41.003182
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Osmanlı Caddesi",
+        "yon": "gidis",
+        "marker-color": "#1976d2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.629163,
+          41.008067
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Beylikdüzü Devlet Hastanesi",
+        "yon": "gidis",
+        "marker-color": "#1976d2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.626199,
+          41.014776
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Beykent Metrobüs",
+        "yon": "gidis",
+        "marker-color": "#1976d2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.632089,
+          41.018784
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Cumhuriyet Mahallesi",
+        "yon": "gidis",
+        "marker-color": "#1976d2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.64152,
+          41.015187
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Beylikdüzü Belediye Metrobüs",
+        "yon": "gidis",
+        "marker-color": "#1976d2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.648578,
+          41.012524
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Beylikdüzü",
+        "yon": "gidis",
+        "marker-color": "#1976d2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.656887,
+          41.009457
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Güzelyurt",
+        "yon": "gidis",
+        "marker-color": "#1976d2"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.664574,
+          41.006813
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Haramidere",
+        "yon": "ortak",
+        "marker-color": "#d32f2f"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.677767,
+          41.005644
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Liman Caddesi",
+        "yon": "donus",
+        "marker-color": "#388e3c"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.678202,
+          40.996076
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Yakuplu Mahallesi",
+        "yon": "donus",
+        "marker-color": "#388e3c"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.672085,
+          40.990246
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Kavaklı Caddesi",
+        "yon": "donus",
+        "marker-color": "#388e3c"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.660714,
+          40.989777
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Kavaklı Mahallesi",
+        "yon": "donus",
+        "marker-color": "#388e3c"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.650259,
+          40.98627
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Orhangazi Caddesi",
+        "yon": "donus",
+        "marker-color": "#388e3c"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.638433,
+          40.983828
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Yenievler",
+        "yon": "donus",
+        "marker-color": "#388e3c"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.626567,
+          40.98704
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Kazım Karabekir Caddesi",
+        "yon": "donus",
+        "marker-color": "#388e3c"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.616891,
+          40.991241
+        ]
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using TransitSystem.Infrastructure.Data;
+using TransitSystem.Infrastructure.Data.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +47,9 @@ using (var scope = app.Services.CreateScope())
         await db.Database.OpenConnectionAsync();
         await db.Database.CloseConnectionAsync();
         app.Logger.LogInformation("PostgreSQL bağlantısı başarılı: {Database}", db.Database.GetDbConnection().Database);
+
+        // Veritabanı boşsa başlangıç verisini (400A hattı) ekle.
+        await DbSeeder.SeedAsync(db);
     }
     catch (Exception ex)
     {
