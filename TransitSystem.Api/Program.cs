@@ -1,5 +1,9 @@
+using System.Globalization;
+using FluentValidation;
+using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using TransitSystem.Api.ErrorHandling;
 using TransitSystem.Core.Interfaces;
 using TransitSystem.Core.Services;
 using TransitSystem.Infrastructure.Data;
@@ -28,7 +32,36 @@ builder.Services.AddScoped<IRouteService, RouteService>();
 builder.Services.AddScoped<IStopService, StopService>();
 builder.Services.AddScoped<IRouteStopService, RouteStopService>();
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    // Zorunlu alan kontrolünü FluentValidation yapar; ASP.NET'in İngilizce "field is required" mesajı tekrar eklenmesin.
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+
+    // Adresteki/gövdedeki değer okunamazsa (örn. yön için "abc") dönen mesajlar Türkçe olsun.
+    var messages = options.ModelBindingMessageProvider;
+    messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"'{value}' değeri {field} için geçersiz.");
+    messages.SetNonPropertyAttemptedValueIsInvalidAccessor(value => $"'{value}' değeri geçersiz.");
+    messages.SetValueIsInvalidAccessor(value => $"'{value}' değeri geçersiz.");
+    messages.SetValueMustNotBeNullAccessor(value => $"'{value}' değeri boş olamaz.");
+    messages.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi boş olamaz.");
+});
+
+// Giriş doğrulama (FluentValidation): Validators klasöründeki kurallar her istekte otomatik çalışır.
+ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("tr");
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+
+// Hatalar rapordaki standart formatta (ProblemDetails) döner.
+builder.Services.AddProblemDetails(options =>
+{
+    // Doğrulama hatalarının başlığı Türkçe olsun (varsayılanı "One or more validation errors occurred.").
+    options.CustomizeProblemDetails = context =>
+    {
+        if (context.ProblemDetails is Microsoft.AspNetCore.Mvc.ValidationProblemDetails)
+            context.ProblemDetails.Title = "Girilen bilgiler geçersiz";
+    };
+});
+builder.Services.AddExceptionHandler<AppExceptionHandler>();
 
 // Swagger (Swashbuckle)
 builder.Services.AddEndpointsApiExplorer();
@@ -66,6 +99,8 @@ using (var scope = app.Services.CreateScope())
         app.Logger.LogError(ex, "PostgreSQL bağlantısı kurulamadı.");
     }
 }
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
