@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Serilog;
+using TransitSystem.Core.Interfaces;
+using TransitSystem.Core.Services;
 using TransitSystem.Infrastructure.Data;
 using TransitSystem.Infrastructure.Data.Seed;
+using TransitSystem.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +20,13 @@ builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfigurati
 builder.Services.AddDbContext<TransitDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
            .UseSnakeCaseNamingConvention());
+
+// Katmanlar: Controller -> Service (Core) -> Repository (Infrastructure) -> DbContext
+builder.Services.AddScoped<IRouteRepository, RouteRepository>();
+builder.Services.AddScoped<IStopRepository, StopRepository>();
+builder.Services.AddScoped<IRouteService, RouteService>();
+builder.Services.AddScoped<IStopService, StopService>();
+builder.Services.AddScoped<IRouteStopService, RouteStopService>();
 
 builder.Services.AddControllers();
 
