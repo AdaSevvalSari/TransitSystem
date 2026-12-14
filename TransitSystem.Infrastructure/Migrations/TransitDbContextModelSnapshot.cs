@@ -22,6 +22,97 @@ namespace TransitSystem.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseSerialColumns(modelBuilder);
 
+            modelBuilder.Entity("TransitSystem.Core.Entities.Bus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseSerialColumn(b.Property<int>("Id"));
+
+                    b.Property<short>("Direction")
+                        .HasColumnType("smallint")
+                        .HasDefaultValue((short)0)
+                        .HasColumnName("direction");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Plate")
+                        .IsRequired()
+                        .HasMaxLength(15)
+                        .HasColumnType("character varying(15)")
+                        .HasColumnName("plate");
+
+                    b.Property<int>("RouteId")
+                        .HasColumnType("integer")
+                        .HasColumnName("route_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_buses");
+
+                    b.HasIndex("Plate")
+                        .IsUnique()
+                        .HasDatabaseName("ix_buses_plate");
+
+                    b.HasIndex("RouteId")
+                        .HasDatabaseName("ix_buses_route_id");
+
+                    b.ToTable("buses", (string)null);
+                });
+
+            modelBuilder.Entity("TransitSystem.Core.Entities.BusPosition", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseSerialColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("BusId")
+                        .HasColumnType("integer")
+                        .HasColumnName("bus_id");
+
+                    b.Property<short>("Direction")
+                        .HasColumnType("smallint")
+                        .HasColumnName("direction");
+
+                    b.Property<double?>("Heading")
+                        .HasColumnType("double precision")
+                        .HasColumnName("heading");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<double?>("SpeedKmh")
+                        .HasColumnType("double precision")
+                        .HasColumnName("speed_kmh");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bus_positions");
+
+                    b.HasIndex("BusId", "RecordedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_bus_positions_bus_time");
+
+                    b.ToTable("bus_positions", (string)null);
+                });
+
             modelBuilder.Entity("TransitSystem.Core.Entities.Route", b =>
                 {
                     b.Property<int>("Id")
@@ -221,6 +312,30 @@ namespace TransitSystem.Infrastructure.Migrations
                     b.ToTable("stops", (string)null);
                 });
 
+            modelBuilder.Entity("TransitSystem.Core.Entities.Bus", b =>
+                {
+                    b.HasOne("TransitSystem.Core.Entities.Route", "Route")
+                        .WithMany()
+                        .HasForeignKey("RouteId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("fk_buses_routes_route_id");
+
+                    b.Navigation("Route");
+                });
+
+            modelBuilder.Entity("TransitSystem.Core.Entities.BusPosition", b =>
+                {
+                    b.HasOne("TransitSystem.Core.Entities.Bus", "Bus")
+                        .WithMany("Positions")
+                        .HasForeignKey("BusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bus_positions_buses_bus_id");
+
+                    b.Navigation("Bus");
+                });
+
             modelBuilder.Entity("TransitSystem.Core.Entities.RouteDirection", b =>
                 {
                     b.HasOne("TransitSystem.Core.Entities.Route", "Route")
@@ -264,6 +379,11 @@ namespace TransitSystem.Infrastructure.Migrations
                     b.Navigation("RouteDirection");
 
                     b.Navigation("Stop");
+                });
+
+            modelBuilder.Entity("TransitSystem.Core.Entities.Bus", b =>
+                {
+                    b.Navigation("Positions");
                 });
 
             modelBuilder.Entity("TransitSystem.Core.Entities.Route", b =>

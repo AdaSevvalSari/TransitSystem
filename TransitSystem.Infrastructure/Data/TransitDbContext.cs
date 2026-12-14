@@ -15,6 +15,8 @@ public class TransitDbContext : DbContext
     public DbSet<Stop> Stops => Set<Stop>();
     public DbSet<RouteStop> RouteStops => Set<RouteStop>();
     public DbSet<RoutePath> RoutePaths => Set<RoutePath>();
+    public DbSet<Bus> Buses => Set<Bus>();
+    public DbSet<BusPosition> BusPositions => Set<BusPosition>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

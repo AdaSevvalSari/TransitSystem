@@ -6,16 +6,21 @@ namespace TransitSystem.Infrastructure.Data.Seed;
 
 /// <summary>
 /// Veritabanı boşsa başlangıç verisini ekler: 400A (Haramidere - Beykent) hattı,
-/// iki yönün durakları ve güzergâh çizgisi. Veri geojson.io'da çizildi.
+/// iki yönün durakları, güzergâh çizgisi ve 2 otobüs. Veri geojson.io'da çizildi.
 /// </summary>
 public static class DbSeeder
 {
+    private const string RouteCode = "400A";
+
     public static async Task SeedAsync(TransitDbContext db, CancellationToken cancellationToken = default)
     {
-        // Henüz veri girilmediyse ya da hat zaten varsa bir şey yapma (uygulama her açıldığında çalışır).
-        if (StopData.Length == 0)
-            return;
+        await SeedRouteAsync(db, cancellationToken);
+        await SeedBusesAsync(db, cancellationToken);
+    }
 
+    private static async Task SeedRouteAsync(TransitDbContext db, CancellationToken cancellationToken)
+    {
+        // Hat zaten varsa bir şey yapma (uygulama her açıldığında çalışır).
         if (await db.Routes.AnyAsync(cancellationToken))
             return;
 
@@ -25,7 +30,7 @@ public static class DbSeeder
 
         var route = new Route
         {
-            Code = "400A",
+            Code = RouteCode,
             Name = "Haramidere - Beykent"
         };
 
@@ -35,6 +40,28 @@ public static class DbSeeder
         db.Routes.Add(route);
         await db.SaveChangesAsync(cancellationToken);
     }
+
+    private static async Task SeedBusesAsync(TransitDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.Buses.AnyAsync(cancellationToken))
+            return;
+
+        var routeId = await db.Routes
+            .Where(r => r.Code == RouteCode)
+            .Select(r => (int?)r.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (routeId is null)
+            return;
+
+        // İkisi de gidişte başlar.
+        foreach (var plate in BusPlates)
+            db.Buses.Add(new Bus { Plate = plate, RouteId = routeId.Value, Direction = Direction.Outbound });
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private static readonly string[] BusPlates = ["34 TT 400", "34 TT 401"];
 
     private static RouteDirection CreateDirection(
         Direction direction,

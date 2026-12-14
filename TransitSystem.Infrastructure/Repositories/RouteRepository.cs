@@ -33,6 +33,9 @@ public class RouteRepository : IRouteRepository
     public Task<bool> CodeExistsAsync(string code, int? exceptId = null, CancellationToken cancellationToken = default) =>
         _db.Routes.AnyAsync(r => r.Code == code && r.Id != exceptId, cancellationToken);
 
+    public Task<bool> HasBusesAsync(int id, CancellationToken cancellationToken = default) =>
+        _db.Buses.AnyAsync(b => b.RouteId == id, cancellationToken);
+
     public Task<RouteDirection?> GetDirectionWithStopsAsync(int routeId, Direction direction, CancellationToken cancellationToken = default) =>
         _db.RouteDirections
             .Include(d => d.Stops)

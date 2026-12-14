@@ -75,6 +75,11 @@ public class RouteService : IRouteService
         var route = await _routes.GetByIdAsync(id, cancellationToken)
                     ?? throw ServiceErrors.RouteNotFound(id);
 
+        // Otobüsü olan hat silinemez.
+        if (await _routes.HasBusesAsync(id, cancellationToken))
+            throw new ConflictException("route_has_buses", "Hatta otobüs var",
+                "Bu hatta çalışan otobüs olduğu için silinemez.");
+
         // Yönler, yönlerdeki durak sıraları ve güzergâh noktaları veritabanında cascade ile silinir.
         // Durakların kendisi silinmez, başka hatlarda kullanılabilirler.
         _routes.Remove(route);

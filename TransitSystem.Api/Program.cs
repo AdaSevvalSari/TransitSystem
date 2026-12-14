@@ -28,6 +28,8 @@ builder.Services.AddDbContext<TransitDbContext>(options =>
 // Katmanlar: Controller -> Service (Core) -> Repository (Infrastructure) -> DbContext
 builder.Services.AddScoped<IRouteRepository, RouteRepository>();
 builder.Services.AddScoped<IStopRepository, StopRepository>();
+builder.Services.AddScoped<IBusRepository, BusRepository>();
+builder.Services.AddScoped<IBusPositionRepository, BusPositionRepository>();
 builder.Services.AddScoped<IRouteService, RouteService>();
 builder.Services.AddScoped<IStopService, StopService>();
 builder.Services.AddScoped<IRouteStopService, RouteStopService>();

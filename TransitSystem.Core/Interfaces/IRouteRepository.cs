@@ -18,6 +18,8 @@ public interface IRouteRepository
     /// <summary>Aynı kodda başka bir hat var mı? Güncellemede hattın kendisi <paramref name="exceptId"/> ile hariç tutulur.</summary>
     Task<bool> CodeExistsAsync(string code, int? exceptId = null, CancellationToken cancellationToken = default);
 
+    Task<bool> HasBusesAsync(int id, CancellationToken cancellationToken = default);
+
     /// <summary>Hattın bir yönünü, yöndeki duraklarla (durak bilgisi dahil) birlikte getirir.</summary>
     Task<RouteDirection?> GetDirectionWithStopsAsync(int routeId, Direction direction, CancellationToken cancellationToken = default);
 
