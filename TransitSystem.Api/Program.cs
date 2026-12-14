@@ -4,8 +4,10 @@ using FluentValidation.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using TransitSystem.Api.ErrorHandling;
+using TransitSystem.Api.Simulation;
 using TransitSystem.Core.Interfaces;
 using TransitSystem.Core.Services;
+using TransitSystem.Core.Simulation;
 using TransitSystem.Infrastructure.Data;
 using TransitSystem.Infrastructure.Data.Seed;
 using TransitSystem.Infrastructure.Repositories;
@@ -76,6 +78,14 @@ builder.Services.AddCors(options =>
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
+
+// Otobüs simülasyonu
+builder.Services.AddOptions<SimulationOptions>()
+    .Bind(builder.Configuration.GetSection(SimulationOptions.SectionName))
+    .Validate(o => o.IntervalSeconds > 0 && o.MinSpeedKmh > 0 && o.MinSpeedKmh <= o.MaxSpeedKmh,
+        "Simulation ayarları geçersiz.")
+    .ValidateOnStart();
+builder.Services.AddHostedService<BusSimulationService>();
 
 // /health: uygulama ayaktaysa "Healthy"
 builder.Services.AddHealthChecks();
