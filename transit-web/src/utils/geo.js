@@ -2,7 +2,7 @@ const EARTH_RADIUS_METERS = 6371000
 
 const toRadians = (degrees) => (degrees * Math.PI) / 180
 
-/** İki nokta arası mesafe (metre), Haversine formülü. */
+// Haversine, metre
 export function distanceInMeters(a, b) {
   const dLat = toRadians(b.latitude - a.latitude)
   const dLon = toRadians(b.longitude - a.longitude)
@@ -12,7 +12,6 @@ export function distanceInMeters(a, b) {
   return 2 * EARTH_RADIUS_METERS * Math.asin(Math.sqrt(h))
 }
 
-/** Güzergâh noktalarının toplam uzunluğu (metre). */
 export function pathLengthInMeters(points) {
   let total = 0
   for (let i = 1; i < points.length; i++) {

@@ -2,13 +2,12 @@ import { useEffect, useState } from 'react'
 import { getRoutes } from '../api/routeApi'
 import { getErrorMessage } from '../api/client'
 
-/** Hat listesini yükler. reload() ile tekrar denenebilir. */
 export function useRoutes() {
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState({ key: null, routes: [], error: null })
 
   useEffect(() => {
-    let ignore = false // bileşen kapanırsa ya da yeni istek başlarsa eski cevap yok sayılır
+    let ignore = false // eski cevap yok sayılsın diye
 
     getRoutes()
       .then((routes) => {

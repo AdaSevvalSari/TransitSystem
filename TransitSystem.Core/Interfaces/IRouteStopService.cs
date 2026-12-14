@@ -3,9 +3,6 @@ using TransitSystem.Core.Enums;
 
 namespace TransitSystem.Core.Interfaces;
 
-/// <summary>
-/// Hattın bir yönündeki sıralı duraklar (route_stops) için iş kuralları.
-/// </summary>
 public interface IRouteStopService
 {
     Task<List<RouteStopDto>> GetStopsAsync(int routeId, Direction direction, CancellationToken cancellationToken = default);

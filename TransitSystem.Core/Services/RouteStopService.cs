@@ -7,9 +7,7 @@ using TransitSystem.Core.Mappings;
 
 namespace TransitSystem.Core.Services;
 
-/// <summary>
-/// Hattın bir yönündeki durakların sırası. Sıra numaraları her zaman 1, 2, 3... şeklinde boşluksuz tutulur.
-/// </summary>
+// Sıra numaraları hep 1, 2, 3... boşluksuz tutulur.
 public class RouteStopService : IRouteStopService
 {
     private readonly IRouteRepository _routes;
@@ -40,7 +38,7 @@ public class RouteStopService : IRouteStopService
 
         var ordered = routeDirection.Stops.OrderBy(s => s.SequenceNo).ToList();
 
-        // Sıra verilmezse sona eklenir; verilirse o sıraya girer, sonrakiler bir kayar.
+        // Sıra boşsa sona, doluysa araya; sonrakiler kayar.
         var position = request.SequenceNo ?? ordered.Count + 1;
         if (position < 1 || position > ordered.Count + 1)
             throw new BadRequestException("invalid_sequence_no", "Geçersiz sıra numarası",
@@ -61,7 +59,7 @@ public class RouteStopService : IRouteStopService
                      ?? throw new NotFoundException("route_stop_not_found", "Durak bulunamadı",
                          $"Bu yönde {sequenceNo} sıra numaralı durak yok.");
 
-        // Çıkarılan durağın yerindeki boşluk kapanır (sonrakiler bir öne kayar).
+        // Sonrakiler bir öne kayar.
         var ordered = routeDirection.Stops
             .Where(s => s != target)
             .OrderBy(s => s.SequenceNo)

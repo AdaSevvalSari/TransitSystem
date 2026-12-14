@@ -4,7 +4,7 @@ import { DIRECTION_LABELS, INITIAL_MAP_CENTER, INITIAL_MAP_ZOOM, SHARED_STOP_COL
 
 const toLatLng = (point) => [point.latitude, point.longitude]
 
-/** Veri gelince haritayı hattın tamamı görünecek şekilde yakınlaştırır. */
+// Veri gelince hattın tamamına yakınlaşır.
 function FitToRoute({ directions }) {
   const map = useMap()
 
@@ -18,7 +18,7 @@ function FitToRoute({ directions }) {
   return null
 }
 
-/** Yan panelden bir durak seçilince haritayı o durağa götürür ve popup'ını açar. */
+// Seçilen durağa gidip popup'ını açar.
 function FocusOnStop({ focus, markerRefs }) {
   const map = useMap()
 
@@ -34,14 +34,11 @@ function FocusOnStop({ focus, markerRefs }) {
   return null
 }
 
-/**
- * Harita: gidiş ve dönüş güzergâhı farklı renkte çizgi, duraklar işaret + popup (durak adı, sıra no).
- * Seçili yön öne çıkar, diğeri soluk görünür.
- */
+// Seçili yön öne çıkar, diğeri soluk.
 export default function RouteMap({ directions, stops, colors, activeDirection, focus }) {
   const markerRefs = useRef(new Map())
 
-  // Seçili yön en son çizilir ki diğerinin üstünde kalsın.
+  // Seçili yön en son çizilir, üstte kalsın.
   const orderedDirections = [...directions].sort(
     (a, b) => (a.direction === activeDirection) - (b.direction === activeDirection),
   )
@@ -117,7 +114,7 @@ export default function RouteMap({ directions, stops, colors, activeDirection, f
   )
 }
 
-/** Güzergâh çizgisi: altta beyaz kenar, üstte renkli çizgi (harita üzerinde daha net görünür). */
+// Altta beyaz kenar, üstte renkli çizgi.
 function FragmentLine({ positions, color, isActive }) {
   return (
     <>

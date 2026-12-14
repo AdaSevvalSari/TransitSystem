@@ -1,6 +1,6 @@
 import { apiClient } from './client'
 
-// Rapordaki API sözleşmesi (Bölüm A). direction: 0 = gidiş, 1 = dönüş
+// direction: 0 gidiş, 1 dönüş
 
 export async function getRoutes() {
   const { data } = await apiClient.get('/api/routes')

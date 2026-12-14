@@ -1,9 +1,4 @@
-/**
- * İki yönün durak listelerini tek listede birleştirir. Ortak duraklar (iki yönde de geçenler)
- * haritada tek işaretle gösterilir; popup'ta her yöndeki sıra numarası yazar.
- *
- * Dönen kayıt: { stopId, code, name, latitude, longitude, visits: [{ direction, sequenceNo }] }
- */
+// Ortak duraklar tek işaret olur; visits her yöndeki sırayı tutar.
 export function mergeStops(directions) {
   const byId = new Map()
 

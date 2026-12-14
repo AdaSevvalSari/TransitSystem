@@ -3,9 +3,6 @@ using TransitSystem.Core.Enums;
 
 namespace TransitSystem.Core.Interfaces;
 
-/// <summary>
-/// Hat işlemleri (iş kuralları).
-/// </summary>
 public interface IRouteService
 {
     Task<List<RouteDto>> GetAllAsync(CancellationToken cancellationToken = default);

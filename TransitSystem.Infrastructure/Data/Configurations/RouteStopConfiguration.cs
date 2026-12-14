@@ -13,13 +13,13 @@ public class RouteStopConfiguration : IEntityTypeConfiguration<RouteStop>
             .IsUnique()
             .HasDatabaseName("uq_route_stop_seq");
 
-        // Yön silinirse o yöndeki durak sıralaması da silinir.
+        // Yön silinirse sıralaması da silinir.
         builder.HasOne(rs => rs.RouteDirection)
             .WithMany(d => d.Stops)
             .HasForeignKey(rs => rs.RouteDirectionId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Bir hatta kullanılan durak silinemez (raporda ON DELETE yok = NO ACTION).
+        // Hatta kullanılan durak silinemez.
         builder.HasOne(rs => rs.Stop)
             .WithMany(s => s.RouteStops)
             .HasForeignKey(rs => rs.StopId)

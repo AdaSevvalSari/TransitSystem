@@ -4,10 +4,7 @@ using TransitSystem.Core.Exceptions;
 
 namespace TransitSystem.Api.ErrorHandling;
 
-/// <summary>
-/// Servislerden gelen iş kuralı hatalarını rapordaki standart formatta (ProblemDetails) döndürür:
-/// { "type": "...", "title": "...", "status": 404, "detail": "..." }
-/// </summary>
+// İş kuralı hatalarını ProblemDetails olarak döndürür.
 public class AppExceptionHandler : IExceptionHandler
 {
     private readonly IProblemDetailsService _problemDetailsService;
@@ -19,7 +16,7 @@ public class AppExceptionHandler : IExceptionHandler
 
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
-        // Beklenmeyen hatalar (AppException olmayanlar) varsayılan 500 yanıtına bırakılır.
+        // AppException değilse varsayılan 500 döner.
         if (exception is not AppException appException)
             return false;
 

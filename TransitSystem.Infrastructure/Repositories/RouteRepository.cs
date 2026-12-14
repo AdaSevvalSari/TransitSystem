@@ -61,9 +61,8 @@ public class RouteRepository : IRouteRepository
 
     public async Task SaveStopOrderAsync(RouteDirection direction, IReadOnlyList<RouteStop> orderedStops, CancellationToken cancellationToken = default)
     {
-        // (route_direction_id, sequence_no) benzersiz olduğu için numaralar tek adımda kaydırılamaz
-        // (örn. 3 -> 4 yapılırken 4 hâlâ duruyor olabilir). Bu yüzden iki adımda yapılır:
-        // önce mevcut kayıtlara geçici eksi numaralar verilir, sonra 1, 2, 3... olarak son hâli yazılır.
+        // sequence_no benzersiz, tek adımda kaydırılamaz:
+        // önce geçici eksi numaralar, sonra 1, 2, 3...
         await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
 
         var removed = direction.Stops.Where(s => !orderedStops.Contains(s)).ToList();

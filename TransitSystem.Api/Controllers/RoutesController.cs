@@ -16,20 +16,18 @@ public class RoutesController : ControllerBase
         _routeService = routeService;
     }
 
-    /// <summary>Tüm hatlar.</summary>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<List<RouteDto>>> GetAll(CancellationToken cancellationToken) =>
         Ok(await _routeService.GetAllAsync(cancellationToken));
 
-    /// <summary>Hat detayı (yönler dahil).</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RouteDetailDto>> GetById(int id, CancellationToken cancellationToken) =>
         Ok(await _routeService.GetByIdAsync(id, cancellationToken));
 
-    /// <summary>Hat oluştur (gidiş ve dönüş yönleriyle birlikte).</summary>
+    // Gidiş ve dönüş yönü de oluşturulur.
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -40,7 +38,6 @@ public class RoutesController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = route.Id }, route);
     }
 
-    /// <summary>Hat güncelle.</summary>
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -49,7 +46,7 @@ public class RoutesController : ControllerBase
     public async Task<ActionResult<RouteDetailDto>> Update(int id, UpdateRouteRequest request, CancellationToken cancellationToken) =>
         Ok(await _routeService.UpdateAsync(id, request, cancellationToken));
 
-    /// <summary>Hat sil (yönleri, durak sıraları ve güzergâhı da silinir; duraklar kalır).</summary>
+    // Yönleri ve güzergâhı da silinir, duraklar kalır. Otobüsü varsa 409 döner.
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -60,7 +57,7 @@ public class RoutesController : ControllerBase
         return NoContent();
     }
 
-    /// <summary>Güzergâh polyline noktaları. direction: 0 = gidiş, 1 = dönüş.</summary>
+    // direction: 0 gidiş, 1 dönüş
     [HttpGet("{id:int}/directions/{direction}/path")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

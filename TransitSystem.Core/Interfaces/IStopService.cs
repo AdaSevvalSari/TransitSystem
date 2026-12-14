@@ -2,9 +2,6 @@ using TransitSystem.Core.Dtos;
 
 namespace TransitSystem.Core.Interfaces;
 
-/// <summary>
-/// Durak işlemleri (iş kuralları).
-/// </summary>
 public interface IStopService
 {
     Task<List<StopDto>> GetAllAsync(CancellationToken cancellationToken = default);

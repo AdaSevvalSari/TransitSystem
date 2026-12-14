@@ -1,8 +1,6 @@
 namespace TransitSystem.Core.Entities;
 
-/// <summary>
-/// Durak. Bağımsız bir varlıktır; aynı durak birden fazla hatta kullanılabilir.
-/// </summary>
+// Aynı durak birden fazla hatta olabilir.
 public class Stop
 {
     public int Id { get; set; }

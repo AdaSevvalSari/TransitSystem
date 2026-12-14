@@ -3,9 +3,6 @@ using TransitSystem.Core.Exceptions;
 
 namespace TransitSystem.Core.Services;
 
-/// <summary>
-/// Servislerde tekrar eden hata mesajları tek yerde.
-/// </summary>
 internal static class ServiceErrors
 {
     public static NotFoundException RouteNotFound(int id) =>
@@ -17,7 +14,7 @@ internal static class ServiceErrors
     public static NotFoundException StopNotFound(int id) =>
         new("stop_not_found", "Durak bulunamadı", $"{id} numaralı durak yok.");
 
-    /// <summary>Adreste 0 (gidiş) veya 1 (dönüş) dışında bir yön gelirse hata verir.</summary>
+    // Yön 0 ya da 1 olmalı.
     public static void EnsureValidDirection(Direction direction)
     {
         if (!Enum.IsDefined(direction))

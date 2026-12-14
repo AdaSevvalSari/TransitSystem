@@ -5,9 +5,7 @@ using TransitSystem.Core.Interfaces;
 
 namespace TransitSystem.Api.Controllers;
 
-/// <summary>
-/// Hattın bir yönündeki sıralı duraklar. direction: 0 = gidiş, 1 = dönüş.
-/// </summary>
+// direction: 0 gidiş, 1 dönüş
 [ApiController]
 [Route("api/routes/{id:int}/directions/{direction}/stops")]
 public class RouteStopsController : ControllerBase
@@ -19,7 +17,6 @@ public class RouteStopsController : ControllerBase
         _routeStopService = routeStopService;
     }
 
-    /// <summary>Yöne ait sıralı duraklar.</summary>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -27,7 +24,7 @@ public class RouteStopsController : ControllerBase
     public async Task<ActionResult<List<RouteStopDto>>> GetStops(int id, Direction direction, CancellationToken cancellationToken) =>
         Ok(await _routeStopService.GetStopsAsync(id, direction, cancellationToken));
 
-    /// <summary>Yöne durak ekle. sequenceNo boşsa sona eklenir; doluysa o sıraya girer, sonrakiler kayar.</summary>
+    // sequenceNo boşsa sona eklenir, doluysa araya girer.
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -38,7 +35,7 @@ public class RouteStopsController : ControllerBase
         return CreatedAtAction(nameof(GetStops), new { id, direction = (int)direction }, stops);
     }
 
-    /// <summary>Yönden durak çıkar (durağın kendisi silinmez). Sonraki duraklar bir öne kayar.</summary>
+    // Durak hattan çıkar, kendisi silinmez.
     [HttpDelete("{sequenceNo:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

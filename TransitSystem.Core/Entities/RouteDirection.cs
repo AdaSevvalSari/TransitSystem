@@ -2,9 +2,7 @@ using TransitSystem.Core.Enums;
 
 namespace TransitSystem.Core.Entities;
 
-/// <summary>
-/// Hattın bir yönü (gidiş veya dönüş). Her hattın en fazla bir gidiş ve bir dönüş yönü olur.
-/// </summary>
+// Her hattın bir gidiş, bir dönüş yönü olur.
 public class RouteDirection
 {
     public int Id { get; set; }

@@ -1,8 +1,6 @@
 namespace TransitSystem.Core.Entities;
 
-/// <summary>
-/// Güzergâh çizgisinin bir noktası. Noktalar sıra numarasına göre birleştirilince haritadaki çizgi oluşur.
-/// </summary>
+// Güzergâh çizgisinin bir noktası.
 public class RoutePath
 {
     public long Id { get; set; }

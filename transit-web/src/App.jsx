@@ -71,7 +71,7 @@ export default function App() {
   )
 }
 
-/** Harita üzerinde yükleniyor / hata / boş durum kartı. */
+// Yükleniyor / hata kartı
 function MapOverlay({ routesState, loading, error, onRetry }) {
   let content = null
 

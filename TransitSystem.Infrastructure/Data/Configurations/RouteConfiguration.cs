@@ -15,7 +15,7 @@ public class RouteConfiguration : IEntityTypeConfiguration<Route>
 
         builder.Property(r => r.Color).HasMaxLength(7).HasDefaultValue("#1976d2");
 
-        // Veritabanında varsayılan true; EF her zaman koddaki değeri gönderir (false da kaydedilebilsin diye).
+        // false da kaydedilebilsin diye.
         builder.Property(r => r.IsActive).HasDefaultValue(true).ValueGeneratedNever();
 
         builder.Property(r => r.CreatedAt).HasDefaultValueSql("now()");

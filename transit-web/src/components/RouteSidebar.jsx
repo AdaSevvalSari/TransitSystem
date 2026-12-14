@@ -2,7 +2,6 @@ import { DIRECTION_LABELS } from '../constants'
 import { formatKilometers, pathLengthInMeters } from '../utils/geo'
 import StopList from './StopList'
 
-/** Sol panel: hat bilgisi, yön seçimi ve seçili yönün durak listesi. */
 export default function RouteSidebar({ route, directions, stopCount, colors, activeDirection, onDirectionChange, onStopClick }) {
   const active = directions.find((d) => d.direction === activeDirection) ?? directions[0]
 

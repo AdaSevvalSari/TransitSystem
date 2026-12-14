@@ -1,8 +1,6 @@
 namespace TransitSystem.Core.Entities;
 
-/// <summary>
-/// Hattın bir yönündeki durak ve o duraktaki sıra numarası.
-/// </summary>
+// Yöndeki durak ve sırası.
 public class RouteStop
 {
     public int Id { get; set; }

@@ -3,9 +3,6 @@ using TransitSystem.Core.Entities;
 
 namespace TransitSystem.Infrastructure.Data;
 
-/// <summary>
-/// Uygulamanın veritabanı bağlamı.
-/// </summary>
 public class TransitDbContext : DbContext
 {
     public TransitDbContext(DbContextOptions<TransitDbContext> options) : base(options) { }
@@ -20,10 +17,10 @@ public class TransitDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Rapordaki gibi id sütunları SERIAL / BIGSERIAL olsun.
+        // id'ler SERIAL / BIGSERIAL
         modelBuilder.UseSerialColumns();
 
-        // Configurations klasöründeki tüm tablo ayarlarını uygula.
+        // Configurations klasöründeki ayarlar
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TransitDbContext).Assembly);
     }
 }

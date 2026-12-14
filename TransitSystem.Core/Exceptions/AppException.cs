@@ -1,9 +1,6 @@
 namespace TransitSystem.Core.Exceptions;
 
-/// <summary>
-/// İş kuralı hatalarının ortak tabanı. Api katmanı bu hataları ProblemDetails formatına çevirir
-/// (type, title, status, detail).
-/// </summary>
+// İş kuralı hatalarının tabanı; Api bunları ProblemDetails'e çevirir.
 public abstract class AppException : Exception
 {
     protected AppException(string type, string title, string detail) : base(detail)
@@ -12,9 +9,8 @@ public abstract class AppException : Exception
         Title = title;
     }
 
-    /// <summary>Hatanın kısa kodu, örn. "route_not_found".</summary>
+    // örn. "route_not_found"
     public string Type { get; }
 
-    /// <summary>Kullanıcıya gösterilecek kısa başlık.</summary>
     public string Title { get; }
 }

@@ -12,20 +12,19 @@ using TransitSystem.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Loglama: Serilog, ayarları appsettings.json içindeki "Serilog" bölümünden okur.
+// Serilog ayarları appsettings.json'da.
 builder.Services.AddSerilog((services, loggerConfiguration) => loggerConfiguration
     .ReadFrom.Configuration(builder.Configuration)
     .ReadFrom.Services(services)
     .Enrich.FromLogContext()
     .WriteTo.Console());
 
-// Veritabanı: bağlantı dizesi User Secrets'tan gelir (appsettings dosyalarında şifre tutulmaz).
-// Tablo ve sütun adları rapordaki gibi snake_case olur (RouteDirection -> route_directions).
+// Bağlantı dizesi User Secrets'ta, tablo adları snake_case.
 builder.Services.AddDbContext<TransitDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
            .UseSnakeCaseNamingConvention());
 
-// Katmanlar: Controller -> Service (Core) -> Repository (Infrastructure) -> DbContext
+// Controller -> Service -> Repository -> DbContext
 builder.Services.AddScoped<IRouteRepository, RouteRepository>();
 builder.Services.AddScoped<IStopRepository, StopRepository>();
 builder.Services.AddScoped<IBusRepository, BusRepository>();
@@ -36,10 +35,10 @@ builder.Services.AddScoped<IRouteStopService, RouteStopService>();
 
 builder.Services.AddControllers(options =>
 {
-    // Zorunlu alan kontrolünü FluentValidation yapar; ASP.NET'in İngilizce "field is required" mesajı tekrar eklenmesin.
+    // Zorunlu alan kontrolü FluentValidation'da.
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
 
-    // Adresteki/gövdedeki değer okunamazsa (örn. yön için "abc") dönen mesajlar Türkçe olsun.
+    // Okunamayan değerler için Türkçe mesajlar.
     var messages = options.ModelBindingMessageProvider;
     messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"'{value}' değeri {field} için geçersiz.");
     messages.SetNonPropertyAttemptedValueIsInvalidAccessor(value => $"'{value}' değeri geçersiz.");
@@ -48,15 +47,15 @@ builder.Services.AddControllers(options =>
     messages.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi boş olamaz.");
 });
 
-// Giriş doğrulama (FluentValidation): Validators klasöründeki kurallar her istekte otomatik çalışır.
+// Validators klasöründeki kurallar otomatik çalışır.
 ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("tr");
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
-// Hatalar rapordaki standart formatta (ProblemDetails) döner.
+// Hatalar ProblemDetails formatında döner.
 builder.Services.AddProblemDetails(options =>
 {
-    // Doğrulama hatalarının başlığı Türkçe olsun (varsayılanı "One or more validation errors occurred.").
+    // Doğrulama hatası başlığı Türkçe.
     options.CustomizeProblemDetails = context =>
     {
         if (context.ProblemDetails is Microsoft.AspNetCore.Mvc.ValidationProblemDetails)
@@ -65,11 +64,11 @@ builder.Services.AddProblemDetails(options =>
 });
 builder.Services.AddExceptionHandler<AppExceptionHandler>();
 
-// Swagger (Swashbuckle)
+// Swagger
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-// CORS (Rapor 2.7): frontend'in API'ye erişebilmesi için
+// CORS: frontend erişimi için
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
@@ -78,12 +77,12 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod());
 });
 
-// Health check: /health adresi uygulama ayaktaysa "Healthy" döner
+// /health: uygulama ayaktaysa "Healthy"
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-// Gün 1 kabul kriteri: PostgreSQL bağlantısını uygulama açılışında doğrula ve sonucu logla.
+// Açılışta veritabanı bağlantısını kontrol et.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<TransitDbContext>();
@@ -93,7 +92,7 @@ using (var scope = app.Services.CreateScope())
         await db.Database.CloseConnectionAsync();
         app.Logger.LogInformation("PostgreSQL bağlantısı başarılı: {Database}", db.Database.GetDbConnection().Database);
 
-        // Veritabanı boşsa başlangıç verisini (400A hattı) ekle.
+        // Veritabanı boşsa seed verisini ekle.
         await DbSeeder.SeedAsync(db);
     }
     catch (Exception ex)
@@ -112,7 +111,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Rapor 2.7: app.Build() sonrası, MapControllers'dan önce
+// CORS, MapControllers'dan önce gelmeli.
 app.UseCors("Frontend");
 
 app.UseAuthorization();

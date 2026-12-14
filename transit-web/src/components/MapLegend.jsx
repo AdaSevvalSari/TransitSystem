@@ -1,6 +1,5 @@
 import { DIRECTION_LABELS, SHARED_STOP_COLOR } from '../constants'
 
-/** Harita köşesindeki renk açıklaması. */
 export default function MapLegend({ directions, colors }) {
   return (
     <div className="map-legend">

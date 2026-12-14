@@ -1,4 +1,4 @@
-/** Seçili yöndeki duraklar, sırasıyla. Bir durağa tıklayınca haritada gösterilir. */
+// Durağa tıklayınca haritada gösterilir.
 export default function StopList({ stops, color, onStopClick }) {
   if (stops.length === 0) {
     return <p className="muted">Bu yönde henüz durak yok.</p>

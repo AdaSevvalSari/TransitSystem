@@ -42,7 +42,7 @@ public class RouteService : IRouteService
             Color = request.Color // boşsa veritabanı varsayılanı (#1976d2) kullanılır
         };
 
-        // Her hattın bir gidiş ve bir dönüş yönü olur; duraklar bu yönlere eklenir.
+        // Her hattın bir gidiş, bir dönüş yönü olur.
         route.Directions.Add(new RouteDirection { Direction = Direction.Outbound, Name = request.OutboundName.Trim() });
         route.Directions.Add(new RouteDirection { Direction = Direction.Return, Name = request.ReturnName.Trim() });
 
@@ -80,8 +80,7 @@ public class RouteService : IRouteService
             throw new ConflictException("route_has_buses", "Hatta otobüs var",
                 "Bu hatta çalışan otobüs olduğu için silinemez.");
 
-        // Yönler, yönlerdeki durak sıraları ve güzergâh noktaları veritabanında cascade ile silinir.
-        // Durakların kendisi silinmez, başka hatlarda kullanılabilirler.
+        // Yönler, sıralar ve güzergâh cascade ile silinir; duraklar kalır.
         _routes.Remove(route);
         await _routes.SaveChangesAsync(cancellationToken);
     }

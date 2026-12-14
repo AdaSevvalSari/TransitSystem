@@ -3,9 +3,7 @@ using TransitSystem.Core.Entities;
 
 namespace TransitSystem.Core.Mappings;
 
-/// <summary>
-/// Entity -> DTO dönüşümleri. Entity'ler dışarı verilmez, API her zaman DTO döner.
-/// </summary>
+// Entity -> DTO; API dışarı entity vermez.
 public static class DtoMappings
 {
     public static RouteDto ToDto(this Route route) =>

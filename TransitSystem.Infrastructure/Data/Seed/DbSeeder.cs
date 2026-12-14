@@ -4,10 +4,7 @@ using TransitSystem.Core.Enums;
 
 namespace TransitSystem.Infrastructure.Data.Seed;
 
-/// <summary>
-/// Veritabanı boşsa başlangıç verisini ekler: 400A (Haramidere - Beykent) hattı,
-/// iki yönün durakları, güzergâh çizgisi ve 2 otobüs. Veri geojson.io'da çizildi.
-/// </summary>
+// Veritabanı boşsa 400A hattını ve 2 otobüsü ekler.
 public static class DbSeeder
 {
     private const string RouteCode = "400A";
@@ -20,7 +17,7 @@ public static class DbSeeder
 
     private static async Task SeedRouteAsync(TransitDbContext db, CancellationToken cancellationToken)
     {
-        // Hat zaten varsa bir şey yapma (uygulama her açıldığında çalışır).
+        // Hat varsa ekleme.
         if (await db.Routes.AnyAsync(cancellationToken))
             return;
 
@@ -81,7 +78,7 @@ public static class DbSeeder
         return routeDirection;
     }
 
-    // Hat verisi docs/hat.geojson dosyasından (geojson.io'da çizilen güzergâh) alındı.
+    // Veri docs/hat.geojson'dan.
 
     // (kod, ad, enlem, boylam)
     private static readonly (string Code, string Name, double Lat, double Lon)[] StopData =
@@ -105,19 +102,19 @@ public static class DbSeeder
         ("S017", "Kazım Karabekir Caddesi",     40.991241, 28.616891)
     ];
 
-    // Gidiş (Beykent -> Haramidere): durak kodları, sırasıyla (10 durak)
+    // Gidiş durakları (10)
     private static readonly string[] OutboundStops =
     [
         "S001", "S002", "S003", "S004", "S005", "S006", "S007", "S008", "S009", "S010"
     ];
 
-    // Dönüş (Haramidere -> Beykent): durak kodları, sırasıyla (9 durak)
+    // Dönüş durakları (9)
     private static readonly string[] ReturnStops =
     [
         "S010", "S011", "S012", "S013", "S014", "S015", "S016", "S017", "S001"
     ];
 
-    // Gidiş güzergâh çizgisi (enlem, boylam), sırasıyla (16 nokta)
+    // Gidiş çizgisi (16 nokta)
     private static readonly (double Lat, double Lon)[] OutboundPath =
     [
         (41.000569, 28.61831), (40.999754, 28.621788), (41.00337, 28.62213),
@@ -128,7 +125,7 @@ public static class DbSeeder
         (41.005644, 28.677767)
     ];
 
-    // Dönüş güzergâh çizgisi (enlem, boylam), sırasıyla (17 nokta)
+    // Dönüş çizgisi (17 nokta)
     private static readonly (double Lat, double Lon)[] ReturnPath =
     [
         (41.005644, 28.677767), (41.001547, 28.677069), (40.992191, 28.679007),

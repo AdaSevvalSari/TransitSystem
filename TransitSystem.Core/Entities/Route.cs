@@ -1,8 +1,5 @@
 namespace TransitSystem.Core.Entities;
 
-/// <summary>
-/// Hat (örn. T1 - Merkez - Sanayi).
-/// </summary>
 public class Route
 {
     public int Id { get; set; }

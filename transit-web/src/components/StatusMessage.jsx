@@ -1,4 +1,3 @@
-/** Yükleniyor / hata / boş durum mesajı. */
 export default function StatusMessage({ type = 'info', title, message, onRetry }) {
   return (
     <div className={`status status--${type}`} role={type === 'error' ? 'alert' : 'status'}>

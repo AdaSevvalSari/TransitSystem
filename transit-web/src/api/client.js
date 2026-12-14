@@ -1,14 +1,12 @@
 import axios from 'axios'
 
-// Tüm istekler backend'e (TransitSystem.Api) gider. Adres .env.development dosyasından gelir.
+// Adres .env.development'tan gelir.
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   timeout: 10000,
 })
 
-/**
- * Backend'in döndürdüğü hatayı (ProblemDetails) kullanıcıya gösterilecek metne çevirir.
- */
+// ProblemDetails hatasını okunur metne çevirir.
 export function getErrorMessage(error) {
   if (!error.response) {
     return `Sunucuya ulaşılamadı. Backend çalışıyor mu? (${import.meta.env.VITE_API_URL})`

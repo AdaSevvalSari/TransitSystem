@@ -2,11 +2,10 @@ import { useEffect, useState } from 'react'
 import { getRoute, getRoutePath, getRouteStops } from '../api/routeApi'
 import { getErrorMessage } from '../api/client'
 
-/** Hat detayını, her yönün güzergâh noktalarını ve sıralı duraklarını birlikte çeker. */
 async function loadRouteData(routeId) {
   const route = await getRoute(routeId)
 
-  // İki yönün çizgisi ve durakları aynı anda istenir.
+  // İki yön aynı anda istenir.
   const directions = await Promise.all(
     route.directions.map(async (d) => {
       const [path, stops] = await Promise.all([
@@ -20,15 +19,12 @@ async function loadRouteData(routeId) {
   return { route, directions }
 }
 
-/**
- * Seçili hattın verisini yükler.
- * directions: [{ direction, name, path: [...], stops: [...] }]
- */
+// directions: [{ direction, name, path, stops }]
 export function useRouteData(routeId) {
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState({ key: null, route: null, directions: [], error: null })
 
-  // Hangi hat ve kaçıncı deneme için veri beklendiği; sonuç bu anahtarla eşleşince yükleme bitmiş sayılır.
+  // Sonuç bu anahtarla eşleşince yükleme bitmiş sayılır.
   const key = routeId == null ? null : `${routeId}:${reloadKey}`
 
   useEffect(() => {

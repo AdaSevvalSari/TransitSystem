@@ -71,7 +71,7 @@ public class StopService : IStopService
         var stop = await _stops.GetByIdAsync(id, cancellationToken)
                    ?? throw ServiceErrors.StopNotFound(id);
 
-        // Hatta kullanılan durak silinemez (veritabanında da route_stops -> stops ilişkisi bunu engeller).
+        // Hatta kullanılan durak silinemez.
         if (await _stops.IsUsedInRouteAsync(id, cancellationToken))
             throw new ConflictException("stop_in_use", "Durak kullanımda",
                 "Bu durak en az bir hattın yönünde kullanılıyor. Silmeden önce hattan çıkarın.");

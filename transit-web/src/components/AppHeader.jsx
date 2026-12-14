@@ -1,4 +1,4 @@
-/** Üst bar: uygulama adı ve (birden fazla hat varsa) hat seçimi. */
+// Hat seçimi birden fazla hat varsa çıkar.
 export default function AppHeader({ routes, selectedRouteId, onSelectRoute }) {
   return (
     <header className="app-header">

@@ -192,7 +192,7 @@
   text-align: center;
 }
 
-/* ---------- Durak listesi (zaman çizelgesi görünümü) ---------- */
+/* ---------- Durak listesi ---------- */
 .stop-list {
   list-style: none;
   margin: 0;
@@ -408,7 +408,7 @@
   }
 }
 
-/* ---------- Dar ekran (telefon/tablet) ---------- */
+/* ---------- Dar ekran ---------- */
 @media (max-width: 800px) {
   .app-body {
     grid-template-columns: 1fr;
