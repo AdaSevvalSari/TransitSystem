@@ -14,10 +14,38 @@ public class BusPositionRepository : IBusPositionRepository
         _db = db;
     }
 
-    public void AddRange(IEnumerable<BusPosition> positions) => _db.BusPositions.AddRange(positions);
+    // Tek SaveChanges = tek transaction; geçmiş ve güncel konum birlikte yazılır.
+    public async Task SaveStepAsync(IReadOnlyList<BusPosition> positions, CancellationToken cancellationToken = default)
+    {
+        var busIds = positions.Select(p => p.BusId).ToList();
+        var buses = await _db.Buses.Where(b => busIds.Contains(b.Id)).ToDictionaryAsync(b => b.Id, cancellationToken);
+        var current = await _db.BusCurrentPositions
+            .Where(c => busIds.Contains(c.BusId))
+            .ToDictionaryAsync(c => c.BusId, cancellationToken);
 
-    public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
-        _db.SaveChangesAsync(cancellationToken);
+        foreach (var position in positions)
+        {
+            _db.BusPositions.Add(position);
+
+            if (!current.TryGetValue(position.BusId, out var row))
+            {
+                row = new BusCurrentPosition { BusId = position.BusId };
+                _db.BusCurrentPositions.Add(row);
+            }
+
+            row.Latitude = position.Latitude;
+            row.Longitude = position.Longitude;
+            row.Heading = position.Heading;
+            row.SpeedKmh = position.SpeedKmh;
+            row.Direction = position.Direction;
+            row.RecordedAt = position.RecordedAt;
+
+            if (buses.TryGetValue(position.BusId, out var bus))
+                bus.Direction = position.Direction;
+        }
+
+        await _db.SaveChangesAsync(cancellationToken);
+    }
 
     public Task<BusPosition?> GetLatestAsync(int busId, CancellationToken cancellationToken = default) =>
         _db.BusPositions
@@ -46,6 +74,15 @@ public class BusPositionRepository : IBusPositionRepository
                 .ThenInclude(b => b.Route)
             .AsNoTracking()
             .OrderBy(p => p.BusId)
+            .ToListAsync(cancellationToken);
+
+    public Task<List<BusCurrentPosition>> GetCurrentForActiveBusesAsync(int? routeId = null, CancellationToken cancellationToken = default) =>
+        _db.BusCurrentPositions
+            .AsNoTracking()
+            .Include(c => c.Bus)
+                .ThenInclude(b => b.Route)
+            .Where(c => c.Bus.IsActive && (routeId == null || c.Bus.RouteId == routeId))
+            .OrderBy(c => c.BusId)
             .ToListAsync(cancellationToken);
 
     public Task<List<BusPosition>> GetHistoryAsync(int busId, DateTime since, CancellationToken cancellationToken = default) =>

@@ -14,6 +14,9 @@ internal static class ServiceErrors
     public static NotFoundException StopNotFound(int id) =>
         new("stop_not_found", "Durak bulunamadı", $"{id} numaralı durak yok.");
 
+    public static NotFoundException BusNotFound(int id) =>
+        new("bus_not_found", "Otobüs bulunamadı", $"{id} numaralı otobüs yok.");
+
     // Yön 0 ya da 1 olmalı.
     public static void EnsureValidDirection(Direction direction)
     {

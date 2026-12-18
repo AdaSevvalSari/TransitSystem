@@ -34,4 +34,26 @@ public static class DtoMappings
 
     public static PathPointDto ToDto(this RoutePath point) =>
         new(point.SequenceNo, point.Latitude, point.Longitude);
+
+    public static BusDto ToDto(this Bus bus) =>
+        new(bus.Id, bus.Plate, bus.RouteId, bus.Route.Code, bus.Direction, bus.IsActive);
+
+    public static BusLiveDto ToLiveDto(this BusCurrentPosition current) =>
+        new(current.BusId,
+            current.Bus.Plate,
+            current.Bus.Route.Code,
+            current.Direction,
+            current.Latitude,
+            current.Longitude,
+            current.Heading,
+            current.SpeedKmh,
+            current.RecordedAt);
+
+    public static BusPositionDto ToDto(this BusPosition position) =>
+        new(position.Latitude,
+            position.Longitude,
+            position.Heading,
+            position.SpeedKmh,
+            position.Direction,
+            position.RecordedAt);
 }

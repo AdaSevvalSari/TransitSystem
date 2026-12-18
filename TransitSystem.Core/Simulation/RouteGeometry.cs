@@ -46,6 +46,44 @@ public class RouteGeometry
             Bearing(from, to));
     }
 
+    // Noktaya en yakın yerin başlangıca uzaklığı (m)
+    public double DistanceAt(GeoPoint point)
+    {
+        var best = 0.0;
+        var bestGap = double.MaxValue;
+
+        for (var i = 1; i < _points.Length; i++)
+        {
+            var t = ProjectOnSegment(_points[i - 1], _points[i], point);
+            var from = _points[i - 1];
+            var to = _points[i];
+            var onSegment = new GeoPoint(
+                from.Latitude + (to.Latitude - from.Latitude) * t,
+                from.Longitude + (to.Longitude - from.Longitude) * t);
+
+            var gap = Distance(point, onSegment);
+            if (gap < bestGap)
+            {
+                bestGap = gap;
+                best = _cumulative[i - 1] + (_cumulative[i] - _cumulative[i - 1]) * t;
+            }
+        }
+
+        return best;
+    }
+
+    // Parçadaki en yakın yerin oranı (0-1)
+    private static double ProjectOnSegment(GeoPoint from, GeoPoint to, GeoPoint point)
+    {
+        var scale = Math.Cos(ToRadians(from.Latitude)); // boylam derecesi kuzeye gidince kısalır
+        var dx = (to.Longitude - from.Longitude) * scale;
+        var dy = to.Latitude - from.Latitude;
+        var px = (point.Longitude - from.Longitude) * scale;
+        var py = point.Latitude - from.Latitude;
+
+        return Math.Clamp((px * dx + py * dy) / (dx * dx + dy * dy), 0, 1);
+    }
+
     // Haversine, metre
     public static double Distance(GeoPoint a, GeoPoint b)
     {

@@ -64,6 +64,44 @@ namespace TransitSystem.Infrastructure.Migrations
                     b.ToTable("buses", (string)null);
                 });
 
+            modelBuilder.Entity("TransitSystem.Core.Entities.BusCurrentPosition", b =>
+                {
+                    b.Property<int>("BusId")
+                        .HasColumnType("integer")
+                        .HasColumnName("bus_id");
+
+                    b.Property<short>("Direction")
+                        .HasColumnType("smallint")
+                        .HasColumnName("direction");
+
+                    b.Property<double?>("Heading")
+                        .HasColumnType("double precision")
+                        .HasColumnName("heading");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<DateTime>("RecordedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<double?>("SpeedKmh")
+                        .HasColumnType("double precision")
+                        .HasColumnName("speed_kmh");
+
+                    b.HasKey("BusId")
+                        .HasName("pk_bus_current_positions");
+
+                    b.ToTable("bus_current_positions", (string)null);
+                });
+
             modelBuilder.Entity("TransitSystem.Core.Entities.BusPosition", b =>
                 {
                     b.Property<long>("Id")
@@ -322,6 +360,18 @@ namespace TransitSystem.Infrastructure.Migrations
                         .HasConstraintName("fk_buses_routes_route_id");
 
                     b.Navigation("Route");
+                });
+
+            modelBuilder.Entity("TransitSystem.Core.Entities.BusCurrentPosition", b =>
+                {
+                    b.HasOne("TransitSystem.Core.Entities.Bus", "Bus")
+                        .WithOne()
+                        .HasForeignKey("TransitSystem.Core.Entities.BusCurrentPosition", "BusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bus_current_positions_buses_bus_id");
+
+                    b.Navigation("Bus");
                 });
 
             modelBuilder.Entity("TransitSystem.Core.Entities.BusPosition", b =>

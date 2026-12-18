@@ -110,6 +110,37 @@ public class RouteGeometryTests
     }
 
     [Fact]
+    public void DistanceAt_point_on_route()
+    {
+        var geometry = new RouteGeometry([new(0, 0), new(0.01, 0), new(0.01, 0.01)]);
+        var position = geometry.PositionAt(1500);
+
+        var distance = geometry.DistanceAt(new GeoPoint(position.Latitude, position.Longitude));
+
+        Assert.Equal(1500, distance, 1);
+    }
+
+    [Fact]
+    public void DistanceAt_point_beside_route()
+    {
+        // Çizginin ortasının biraz doğusu
+        var geometry = new RouteGeometry([new(0, 0), new(0.01, 0)]);
+
+        var distance = geometry.DistanceAt(new GeoPoint(0.005, 0.0002));
+
+        Assert.Equal(geometry.TotalLength / 2, distance, 1);
+    }
+
+    [Fact]
+    public void DistanceAt_outside_ends_is_clamped()
+    {
+        var geometry = new RouteGeometry([new(0, 0), new(0.01, 0)]);
+
+        Assert.Equal(0, geometry.DistanceAt(new GeoPoint(-0.01, 0)), 6);
+        Assert.Equal(geometry.TotalLength, geometry.DistanceAt(new GeoPoint(0.02, 0)), 6);
+    }
+
+    [Fact]
     public void Needs_at_least_two_different_points()
     {
         Assert.Throws<ArgumentException>(() => new RouteGeometry([new(0, 0)]));

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Options;
+using TransitSystem.Core.Entities;
 using TransitSystem.Core.Enums;
 using TransitSystem.Core.Interfaces;
 using TransitSystem.Core.Simulation;
@@ -56,7 +57,40 @@ public class BusSimulationService : BackgroundService
                 bus.Move(RandomSpeed(), seconds);
                 Log(bus);
             }
+
+            // Kayıt hatası simülasyonu durdurmaz, bir sonraki turda tekrar dener.
+            try
+            {
+                await SaveAsync(buses, stoppingToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Konumlar kaydedilemedi.");
+            }
         }
+    }
+
+    private async Task SaveAsync(List<SimulatedBus> buses, CancellationToken cancellationToken)
+    {
+        var now = DateTime.UtcNow;
+        var positions = buses.Select(bus =>
+        {
+            var position = bus.Position;
+            return new BusPosition
+            {
+                BusId = bus.BusId,
+                Latitude = position.Latitude,
+                Longitude = position.Longitude,
+                Heading = position.Heading,
+                SpeedKmh = bus.SpeedKmh,
+                Direction = bus.Direction,
+                RecordedAt = now
+            };
+        }).ToList();
+
+        using var scope = _scopeFactory.CreateScope();
+        var repository = scope.ServiceProvider.GetRequiredService<IBusPositionRepository>();
+        await repository.SaveStepAsync(positions, cancellationToken);
     }
 
     private async Task<List<SimulatedBus>> LoadBusesAsync(CancellationToken cancellationToken)
@@ -65,7 +99,10 @@ public class BusSimulationService : BackgroundService
         using var scope = _scopeFactory.CreateScope();
         var busRepository = scope.ServiceProvider.GetRequiredService<IBusRepository>();
         var routeRepository = scope.ServiceProvider.GetRequiredService<IRouteRepository>();
+        var positionRepository = scope.ServiceProvider.GetRequiredService<IBusPositionRepository>();
 
+        var lastPositions = (await positionRepository.GetLatestForActiveBusesAsync(cancellationToken: cancellationToken))
+            .ToDictionary(p => p.BusId);
         var result = new List<SimulatedBus>();
 
         foreach (var routeBuses in (await busRepository.GetActiveAsync(cancellationToken)).GroupBy(b => b.RouteId))
@@ -77,12 +114,26 @@ public class BusSimulationService : BackgroundService
                 continue;
             }
 
-            // Biri başta, biri ortada başlar.
             var list = routeBuses.ToList();
             for (var i = 0; i < list.Count; i++)
             {
-                var start = paths[list[i].Direction].TotalLength * i / list.Count;
-                result.Add(new SimulatedBus(list[i].Id, list[i].Plate, list[i].Direction, start, paths));
+                var bus = list[i];
+                SimulatedBus simulated;
+
+                if (lastPositions.TryGetValue(bus.Id, out var last))
+                {
+                    // Kaldığı yerden devam
+                    var distance = paths[last.Direction].DistanceAt(new GeoPoint(last.Latitude, last.Longitude));
+                    simulated = new SimulatedBus(bus.Id, bus.Plate, last.Direction, distance, paths);
+                }
+                else
+                {
+                    // İlk açılış: biri başta, biri ortada
+                    var start = paths[bus.Direction].TotalLength * i / list.Count;
+                    simulated = new SimulatedBus(bus.Id, bus.Plate, bus.Direction, start, paths);
+                }
+
+                result.Add(simulated);
             }
         }
 

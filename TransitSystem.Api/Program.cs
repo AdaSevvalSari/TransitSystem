@@ -34,6 +34,7 @@ builder.Services.AddScoped<IBusPositionRepository, BusPositionRepository>();
 builder.Services.AddScoped<IRouteService, RouteService>();
 builder.Services.AddScoped<IStopService, StopService>();
 builder.Services.AddScoped<IRouteStopService, RouteStopService>();
+builder.Services.AddScoped<IBusService, BusService>();
 
 builder.Services.AddControllers(options =>
 {
