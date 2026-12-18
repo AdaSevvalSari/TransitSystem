@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import { Marker, Popup, Tooltip } from 'react-leaflet'
 import { BUS_SVG } from '../utils/busSvg'
+import { formatSpeed, formatTime } from '../utils/format'
 import { BUS_POLL_INTERVAL_MS, DIRECTION_LABELS, MAX_ANIMATED_JUMP_METERS } from '../constants'
 
 const busIcon = L.divIcon({
@@ -11,8 +12,6 @@ const busIcon = L.divIcon({
   iconAnchor: [17, 17],
   popupAnchor: [0, -16],
 })
-
-const formatTime = (iso) => new Date(iso).toLocaleTimeString('tr-TR')
 
 // Harita popup açılırken bir kez kayar, otobüs ilerledikçe kaymaz.
 const popupEvents = {
@@ -24,10 +23,17 @@ const popupEvents = {
   },
 }
 
-export default function BusMarker({ bus, color }) {
+export default function BusMarker({ bus, color, markerRefs }) {
   const markerRef = useRef(null)
   const rotationRef = useRef(null)
   const [initialPosition] = useState(() => [bus.latitude, bus.longitude])
+
+  // Listeden tıklanınca bulunabilsin.
+  useEffect(() => {
+    const refs = markerRefs.current
+    refs.set(bus.busId, markerRef.current)
+    return () => refs.delete(bus.busId)
+  }, [markerRefs, bus.busId])
 
   // Yeni konuma 3 sn boyunca kayar.
   useEffect(() => {
@@ -82,7 +88,7 @@ export default function BusMarker({ bus, color }) {
           </div>
           <dl className="bus-popup__info">
             <dt>Hız</dt>
-            <dd>{bus.speedKmh == null ? '-' : `${Math.round(bus.speedKmh)} km/s`}</dd>
+            <dd>{formatSpeed(bus.speedKmh)}</dd>
             <dt>Son güncelleme</dt>
             <dd>{formatTime(bus.recordedAt)}</dd>
           </dl>

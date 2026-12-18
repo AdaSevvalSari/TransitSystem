@@ -25,25 +25,27 @@ function FitToRoute({ directions }) {
   return null
 }
 
-// Seçilen durağa gidip popup'ını açar.
-function FocusOnStop({ focus, markerRefs }) {
+// Seçilen durağa ya da otobüse gidip popup'ını açar.
+function FocusOnMarker({ focus, stopRefs, busRefs }) {
   const map = useMap()
 
   useEffect(() => {
     if (!focus) return
-    const marker = markerRefs.current.get(focus.stopId)
+    const refs = focus.kind === 'bus' ? busRefs : stopRefs
+    const marker = refs.current.get(focus.id)
     if (!marker) return
 
     map.once('moveend', () => marker.openPopup())
     map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 16), { duration: 0.6 })
-  }, [focus, map, markerRefs])
+  }, [focus, map, stopRefs, busRefs])
 
   return null
 }
 
 // Seçili yön öne çıkar, diğeri soluk.
 export default function RouteMap({ directions, stops, buses, colors, activeDirection, focus }) {
-  const markerRefs = useRef(new Map())
+  const stopRefs = useRef(new Map())
+  const busRefs = useRef(new Map())
 
   return (
     <MapContainer center={INITIAL_MAP_CENTER} zoom={INITIAL_MAP_ZOOM} className="map" zoomControl>
@@ -57,15 +59,15 @@ export default function RouteMap({ directions, stops, buses, colors, activeDirec
         stops={stops}
         colors={colors}
         activeDirection={activeDirection}
-        markerRefs={markerRefs}
+        markerRefs={stopRefs}
       />
 
       {buses.map((bus) => (
-        <BusMarker key={bus.busId} bus={bus} color={colors[bus.direction]} />
+        <BusMarker key={bus.busId} bus={bus} color={colors[bus.direction]} markerRefs={busRefs} />
       ))}
 
       <FitToRoute directions={directions} />
-      <FocusOnStop focus={focus} markerRefs={markerRefs} />
+      <FocusOnMarker focus={focus} stopRefs={stopRefs} busRefs={busRefs} />
     </MapContainer>
   )
 }

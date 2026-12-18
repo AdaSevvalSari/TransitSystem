@@ -1,8 +1,19 @@
 import { DIRECTION_LABELS } from '../constants'
 import { formatKilometers, pathLengthInMeters } from '../utils/geo'
+import BusList from './BusList'
 import StopList from './StopList'
 
-export default function RouteSidebar({ route, directions, stopCount, colors, activeDirection, onDirectionChange, onStopClick }) {
+export default function RouteSidebar({
+  route,
+  directions,
+  stopCount,
+  buses,
+  colors,
+  activeDirection,
+  onDirectionChange,
+  onStopClick,
+  onBusClick,
+}) {
   const active = directions.find((d) => d.direction === activeDirection) ?? directions[0]
 
   return (
@@ -18,6 +29,11 @@ export default function RouteSidebar({ route, directions, stopCount, colors, act
         <div className="route-card__meta">
           {directions.length} yön · {stopCount} durak
         </div>
+      </section>
+
+      <section>
+        <div className="section-title">Otobüsler ({buses.length})</div>
+        <BusList buses={buses} colors={colors} onBusClick={onBusClick} />
       </section>
 
       <div className="direction-tabs" role="tablist" aria-label="Yön seçimi">
@@ -48,7 +64,7 @@ export default function RouteSidebar({ route, directions, stopCount, colors, act
         </section>
       )}
 
-      <p className="sidebar__hint">Bir durağa tıklayınca harita o durağa gider.</p>
+      <p className="sidebar__hint">Bir otobüse ya da durağa tıklayınca harita oraya gider.</p>
     </aside>
   )
 }

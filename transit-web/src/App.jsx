@@ -30,7 +30,8 @@ export default function App() {
     [route],
   )
 
-  const handleStopClick = (stopId) => setFocus({ stopId, at: Date.now() })
+  const handleStopClick = (stopId) => setFocus({ kind: 'stop', id: stopId, at: Date.now() })
+  const handleBusClick = (busId) => setFocus({ kind: 'bus', id: busId, at: Date.now() })
 
   const handleSelectRoute = (id) => {
     setSelectedRouteId(id)
@@ -48,10 +49,12 @@ export default function App() {
             route={route}
             directions={directions}
             stopCount={stops.length}
+            buses={live.buses}
             colors={colors}
             activeDirection={activeDirection}
             onDirectionChange={setActiveDirection}
             onStopClick={handleStopClick}
+            onBusClick={handleBusClick}
           />
         ) : (
           <aside className="sidebar" />

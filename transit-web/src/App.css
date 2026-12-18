@@ -146,6 +146,66 @@
   font-size: 13px;
 }
 
+/* Otobüs listesi */
+.section-title {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.bus-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bus-list__button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bus-list__button:hover {
+  background: #f1f5f9;
+}
+
+.bus-list__icon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.bus-list__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+.bus-list__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.bus-list__plate {
+  font-weight: 700;
+}
+
+.bus-list__meta,
+.bus-list__time {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.bus-list__time {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Yön seçimi (Gidiş / Dönüş) */
 .direction-tabs {
   display: grid;
