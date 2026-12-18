@@ -10,6 +10,4 @@ public interface IBusRepository
     Task<List<Bus>> GetActiveAsync(CancellationToken cancellationToken = default);
 
     Task<Bus?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
-
-    Task SaveChangesAsync(CancellationToken cancellationToken = default);
 }

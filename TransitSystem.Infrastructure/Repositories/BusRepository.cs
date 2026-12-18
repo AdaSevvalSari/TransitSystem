@@ -32,7 +32,4 @@ public class BusRepository : IBusRepository
         _db.Buses
             .Include(b => b.Route)
             .FirstOrDefaultAsync(b => b.Id == id, cancellationToken);
-
-    public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
-        _db.SaveChangesAsync(cancellationToken);
 }

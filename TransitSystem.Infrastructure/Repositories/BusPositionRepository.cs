@@ -47,13 +47,6 @@ public class BusPositionRepository : IBusPositionRepository
         await _db.SaveChangesAsync(cancellationToken);
     }
 
-    public Task<BusPosition?> GetLatestAsync(int busId, CancellationToken cancellationToken = default) =>
-        _db.BusPositions
-            .AsNoTracking()
-            .Where(p => p.BusId == busId)
-            .OrderByDescending(p => p.RecordedAt)
-            .FirstOrDefaultAsync(cancellationToken);
-
     // LINQ tüm tabloyu tarıyordu; LATERAL ile index'ten otobüs başına tek satır okunuyor.
     public Task<List<BusPosition>> GetLatestForActiveBusesAsync(int? routeId = null, CancellationToken cancellationToken = default) =>
         _db.BusPositions

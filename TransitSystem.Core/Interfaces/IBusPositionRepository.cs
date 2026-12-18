@@ -8,8 +8,6 @@ public interface IBusPositionRepository
     // Geçmişe ekler, güncel konumu ve otobüsün yönünü günceller.
     Task SaveStepAsync(IReadOnlyList<BusPosition> positions, CancellationToken cancellationToken = default);
 
-    Task<BusPosition?> GetLatestAsync(int busId, CancellationToken cancellationToken = default);
-
     // Her aktif otobüsün son konumu, bus_positions'tan.
     Task<List<BusPosition>> GetLatestForActiveBusesAsync(int? routeId = null, CancellationToken cancellationToken = default);
 
