@@ -6,6 +6,7 @@ import RouteMap from './components/RouteMap'
 import RouteSidebar from './components/RouteSidebar'
 import StatusMessage from './components/StatusMessage'
 import { DEFAULT_ROUTE_COLOR, DIRECTION, RETURN_COLOR } from './constants'
+import { useLiveBuses } from './hooks/useLiveBuses'
 import { useRouteData } from './hooks/useRouteData'
 import { useRoutes } from './hooks/useRoutes'
 import { mergeStops } from './utils/stops'
@@ -16,6 +17,7 @@ export default function App() {
   const routeId = selectedRouteId ?? routesState.routes[0]?.id ?? null
 
   const { route, directions, loading, error, reload } = useRouteData(routeId)
+  const live = useLiveBuses(routeId)
   const [activeDirection, setActiveDirection] = useState(DIRECTION.OUTBOUND)
   const [focus, setFocus] = useState(null)
 
@@ -59,11 +61,13 @@ export default function App() {
           <RouteMap
             directions={directions}
             stops={stops}
+            buses={live.buses}
             colors={colors}
             activeDirection={activeDirection}
             focus={focus}
           />
           {directions.length > 0 && <MapLegend directions={directions} colors={colors} />}
+          {live.error && <div className="live-error">Canlı konum alınamadı: {live.error}</div>}
           <MapOverlay routesState={routesState} loading={loading} error={error} onRetry={reload} />
         </section>
       </main>

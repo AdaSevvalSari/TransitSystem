@@ -17,3 +17,11 @@ export const SHARED_STOP_COLOR = '#334155'
 // İlk açılış noktası
 export const INITIAL_MAP_CENTER = [41.0, 28.65]
 export const INITIAL_MAP_ZOOM = 12
+
+// Lejant sol altta; hat sığdırılırken altında bu kadar boşluk kalır.
+export const MAP_FIT_PADDING_BOTTOM = 150
+
+export const BUS_POLL_INTERVAL_MS = 3000
+
+// Bundan uzun atlamada kaydırmadan direkt taşınır.
+export const MAX_ANIMATED_JUMP_METERS = 500

@@ -1,6 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap } from 'react-leaflet'
-import { DIRECTION_LABELS, INITIAL_MAP_CENTER, INITIAL_MAP_ZOOM, SHARED_STOP_COLOR } from '../constants'
+import BusMarker from './BusMarker'
+import {
+  DIRECTION_LABELS,
+  INITIAL_MAP_CENTER,
+  INITIAL_MAP_ZOOM,
+  MAP_FIT_PADDING_BOTTOM,
+  SHARED_STOP_COLOR,
+} from '../constants'
 
 const toLatLng = (point) => [point.latitude, point.longitude]
 
@@ -11,7 +18,7 @@ function FitToRoute({ directions }) {
   useEffect(() => {
     const points = directions.flatMap((d) => d.path.map(toLatLng))
     if (points.length > 0) {
-      map.fitBounds(points, { padding: [48, 48] })
+      map.fitBounds(points, { paddingTopLeft: [48, 48], paddingBottomRight: [48, MAP_FIT_PADDING_BOTTOM] })
     }
   }, [directions, map])
 
@@ -35,13 +42,8 @@ function FocusOnStop({ focus, markerRefs }) {
 }
 
 // Seçili yön öne çıkar, diğeri soluk.
-export default function RouteMap({ directions, stops, colors, activeDirection, focus }) {
+export default function RouteMap({ directions, stops, buses, colors, activeDirection, focus }) {
   const markerRefs = useRef(new Map())
-
-  // Seçili yön en son çizilir, üstte kalsın.
-  const orderedDirections = [...directions].sort(
-    (a, b) => (a.direction === activeDirection) - (b.direction === activeDirection),
-  )
 
   return (
     <MapContainer center={INITIAL_MAP_CENTER} zoom={INITIAL_MAP_ZOOM} className="map" zoomControl>
@@ -50,6 +52,33 @@ export default function RouteMap({ directions, stops, colors, activeDirection, f
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları'
       />
 
+      <RouteLayers
+        directions={directions}
+        stops={stops}
+        colors={colors}
+        activeDirection={activeDirection}
+        markerRefs={markerRefs}
+      />
+
+      {buses.map((bus) => (
+        <BusMarker key={bus.busId} bus={bus} color={colors[bus.direction]} />
+      ))}
+
+      <FitToRoute directions={directions} />
+      <FocusOnStop focus={focus} markerRefs={markerRefs} />
+    </MapContainer>
+  )
+}
+
+// Otobüs konumu değişince yeniden çizilmez.
+const RouteLayers = memo(function RouteLayers({ directions, stops, colors, activeDirection, markerRefs }) {
+  // Seçili yön en son çizilir, üstte kalsın.
+  const orderedDirections = [...directions].sort(
+    (a, b) => (a.direction === activeDirection) - (b.direction === activeDirection),
+  )
+
+  return (
+    <>
       {orderedDirections.map((d) => {
         const isActive = d.direction === activeDirection
         const positions = d.path.map(toLatLng)
@@ -107,12 +136,9 @@ export default function RouteMap({ directions, stops, colors, activeDirection, f
           </CircleMarker>
         )
       })}
-
-      <FitToRoute directions={directions} />
-      <FocusOnStop focus={focus} markerRefs={markerRefs} />
-    </MapContainer>
+    </>
   )
-}
+})
 
 // Altta beyaz kenar, üstte renkli çizgi.
 function FragmentLine({ positions, color, isActive }) {
