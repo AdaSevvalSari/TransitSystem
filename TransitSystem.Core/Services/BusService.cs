@@ -1,3 +1,4 @@
+using TransitSystem.Core.Constants;
 using TransitSystem.Core.Dtos;
 using TransitSystem.Core.Exceptions;
 using TransitSystem.Core.Interfaces;
@@ -7,9 +8,6 @@ namespace TransitSystem.Core.Services;
 
 public class BusService : IBusService
 {
-    // En yavaş hızda bir tam tur ~51 dk
-    public const int MaxHistoryMinutes = 60;
-
     private readonly IBusRepository _buses;
     private readonly IBusPositionRepository _positions;
 
@@ -33,9 +31,9 @@ public class BusService : IBusService
 
     public async Task<List<BusPositionDto>> GetPositionsAsync(int id, int minutes, CancellationToken cancellationToken = default)
     {
-        if (minutes < 1 || minutes > MaxHistoryMinutes)
+        if (minutes < 1 || minutes > BusHistory.MaxMinutes)
             throw new BadRequestException("invalid_minutes", "Geçersiz süre",
-                $"Dakika 1 ile {MaxHistoryMinutes} arasında olmalı.");
+                $"Dakika 1 ile {BusHistory.MaxMinutes} arasında olmalı.");
 
         _ = await _buses.GetByIdAsync(id, cancellationToken) ?? throw ServiceErrors.BusNotFound(id);
 

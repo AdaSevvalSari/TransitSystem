@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import L from 'leaflet'
 import { Marker, Popup, Tooltip } from 'react-leaflet'
-import { BUS_SVG } from '../utils/busSvg'
+import { BUS_ICON_SIZE, BUS_SVG } from '../utils/busSvg'
 import { formatSpeed, formatTime } from '../utils/format'
 import { BUS_POLL_INTERVAL_MS, DIRECTION_LABELS, MAX_ANIMATED_JUMP_METERS } from '../constants'
 
 const busIcon = L.divIcon({
   className: 'bus-marker',
   html: `<div class="bus-marker__body">${BUS_SVG}</div>`,
-  iconSize: [34, 34],
-  iconAnchor: [17, 17],
-  popupAnchor: [0, -16],
+  iconSize: [BUS_ICON_SIZE, BUS_ICON_SIZE],
+  iconAnchor: [BUS_ICON_SIZE / 2, BUS_ICON_SIZE / 2],
+  popupAnchor: [0, -BUS_ICON_SIZE / 2],
 })
 
 // Harita popup açılırken bir kez kayar, otobüs ilerledikçe kaymaz.
@@ -77,7 +77,7 @@ export default function BusMarker({ bus, color, markerRefs }) {
 
   return (
     <Marker ref={markerRef} position={initialPosition} icon={busIcon} eventHandlers={popupEvents}>
-      <Tooltip direction="top" offset={[0, -16]}>
+      <Tooltip direction="top" offset={[0, -BUS_ICON_SIZE / 2]}>
         {bus.plate}
       </Tooltip>
       <Popup>

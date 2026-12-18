@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using TransitSystem.Core.Constants;
 using TransitSystem.Core.Dtos;
 using TransitSystem.Core.Interfaces;
 
@@ -30,6 +31,6 @@ public class BusesController : ControllerBase
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<List<BusPositionDto>>> GetPositions(
-        int id, [FromQuery] int minutes = 30, CancellationToken cancellationToken = default) =>
+        int id, [FromQuery] int minutes = BusHistory.DefaultMinutes, CancellationToken cancellationToken = default) =>
         Ok(await _busService.GetPositionsAsync(id, minutes, cancellationToken));
 }

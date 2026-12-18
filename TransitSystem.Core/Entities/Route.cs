@@ -2,6 +2,8 @@ namespace TransitSystem.Core.Entities;
 
 public class Route
 {
+    public const string DefaultColor = "#1976d2";
+
     public int Id { get; set; }
     public string Code { get; set; } = null!;
     public string Name { get; set; } = null!;

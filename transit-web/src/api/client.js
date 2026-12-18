@@ -1,9 +1,10 @@
 import axios from 'axios'
+import { API_TIMEOUT_MS } from '../constants'
 
 // Adres .env.development'tan gelir.
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  timeout: 10000,
+  timeout: API_TIMEOUT_MS,
 })
 
 // ProblemDetails hatasını okunur metne çevirir.

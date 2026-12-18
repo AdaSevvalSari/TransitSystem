@@ -126,7 +126,7 @@
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 12px;
-  background: #f1f5f9;
+  background: var(--bg);
   color: var(--text-muted);
 }
 
@@ -172,7 +172,7 @@
 }
 
 .bus-list__button:hover {
-  background: #f1f5f9;
+  background: var(--bg);
 }
 
 .bus-list__icon {
@@ -213,7 +213,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: 10px;
-  background: #f1f5f9;
+  background: var(--bg);
 }
 
 .direction-tab {
@@ -298,7 +298,7 @@
 }
 
 .stop-list__button:hover {
-  background: #f1f5f9;
+  background: var(--bg);
 }
 
 .stop-list__seq {

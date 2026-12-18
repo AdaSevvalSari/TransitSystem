@@ -3,9 +3,13 @@ import { CircleMarker, MapContainer, Polyline, Popup, TileLayer, Tooltip, useMap
 import BusMarker from './BusMarker'
 import {
   DIRECTION_LABELS,
+  FOCUS_FLY_SECONDS,
+  FOCUS_MIN_ZOOM,
   INITIAL_MAP_CENTER,
   INITIAL_MAP_ZOOM,
+  MAP_FIT_PADDING,
   MAP_FIT_PADDING_BOTTOM,
+  ROUTE_LINE_STYLE,
   SHARED_STOP_COLOR,
 } from '../constants'
 
@@ -18,7 +22,10 @@ function FitToRoute({ directions }) {
   useEffect(() => {
     const points = directions.flatMap((d) => d.path.map(toLatLng))
     if (points.length > 0) {
-      map.fitBounds(points, { paddingTopLeft: [48, 48], paddingBottomRight: [48, MAP_FIT_PADDING_BOTTOM] })
+      map.fitBounds(points, {
+        paddingTopLeft: [MAP_FIT_PADDING, MAP_FIT_PADDING],
+        paddingBottomRight: [MAP_FIT_PADDING, MAP_FIT_PADDING_BOTTOM],
+      })
     }
   }, [directions, map])
 
@@ -36,7 +43,7 @@ function FocusOnMarker({ focus, stopRefs, busRefs }) {
     if (!marker) return
 
     map.once('moveend', () => marker.openPopup())
-    map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), 16), { duration: 0.6 })
+    map.flyTo(marker.getLatLng(), Math.max(map.getZoom(), FOCUS_MIN_ZOOM), { duration: FOCUS_FLY_SECONDS })
   }, [focus, map, stopRefs, busRefs])
 
   return null
@@ -142,19 +149,20 @@ const RouteLayers = memo(function RouteLayers({ directions, stops, colors, activ
   )
 })
 
-// Altta beyaz kenar, üstte renkli çizgi.
 function FragmentLine({ positions, color, isActive }) {
+  const style = isActive ? ROUTE_LINE_STYLE.active : ROUTE_LINE_STYLE.inactive
+
   return (
     <>
       <Polyline
         positions={positions}
         interactive={false}
-        pathOptions={{ color: '#ffffff', weight: isActive ? 10 : 7, opacity: isActive ? 0.9 : 0.6 }}
+        pathOptions={{ color: '#ffffff', ...style.casing }}
       />
       <Polyline
         positions={positions}
         interactive={false}
-        pathOptions={{ color, weight: isActive ? 6 : 4, opacity: isActive ? 0.95 : 0.5 }}
+        pathOptions={{ color, ...style.line }}
       />
     </>
   )

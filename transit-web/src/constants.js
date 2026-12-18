@@ -18,8 +18,20 @@ export const SHARED_STOP_COLOR = '#334155'
 export const INITIAL_MAP_CENTER = [41.0, 28.65]
 export const INITIAL_MAP_ZOOM = 12
 
-// Lejant sol altta; hat sığdırılırken altında bu kadar boşluk kalır.
+// Hat sığdırılırken kenar boşluğu (px); lejant sol altta olduğu için alt boşluk büyük.
+export const MAP_FIT_PADDING = 48
 export const MAP_FIT_PADDING_BOTTOM = 150
+
+export const FOCUS_MIN_ZOOM = 16
+export const FOCUS_FLY_SECONDS = 0.6
+
+// Altta beyaz kenar (casing), üstte renkli çizgi; seçili olmayan yön soluk.
+export const ROUTE_LINE_STYLE = {
+  active: { casing: { weight: 10, opacity: 0.9 }, line: { weight: 6, opacity: 0.95 } },
+  inactive: { casing: { weight: 7, opacity: 0.6 }, line: { weight: 4, opacity: 0.5 } },
+}
+
+export const API_TIMEOUT_MS = 10000
 
 export const BUS_POLL_INTERVAL_MS = 3000
 

@@ -1,4 +1,5 @@
 using FluentValidation;
+using TransitSystem.Core.Constants;
 using TransitSystem.Core.Dtos;
 
 namespace TransitSystem.Api.Validators;
@@ -7,8 +8,8 @@ public class CreateStopRequestValidator : AbstractValidator<CreateStopRequest>
 {
     public CreateStopRequestValidator()
     {
-        RuleFor(x => x.Code).NotEmpty().MaximumLength(20).WithName("Durak kodu");
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(150).WithName("Durak adı");
+        RuleFor(x => x.Code).NotEmpty().MaximumLength(FieldLengths.StopCode).WithName("Durak kodu");
+        RuleFor(x => x.Name).NotEmpty().MaximumLength(FieldLengths.Name).WithName("Durak adı");
         RuleFor(x => x.Latitude).InclusiveBetween(-90, 90).WithName("Enlem");
         RuleFor(x => x.Longitude).InclusiveBetween(-180, 180).WithName("Boylam");
     }
@@ -18,8 +19,8 @@ public class UpdateStopRequestValidator : AbstractValidator<UpdateStopRequest>
 {
     public UpdateStopRequestValidator()
     {
-        RuleFor(x => x.Code).NotEmpty().MaximumLength(20).WithName("Durak kodu");
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(150).WithName("Durak adı");
+        RuleFor(x => x.Code).NotEmpty().MaximumLength(FieldLengths.StopCode).WithName("Durak kodu");
+        RuleFor(x => x.Name).NotEmpty().MaximumLength(FieldLengths.Name).WithName("Durak adı");
         RuleFor(x => x.Latitude).InclusiveBetween(-90, 90).WithName("Enlem");
         RuleFor(x => x.Longitude).InclusiveBetween(-180, 180).WithName("Boylam");
     }

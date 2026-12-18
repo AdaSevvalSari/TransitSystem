@@ -1,4 +1,5 @@
 using Moq;
+using TransitSystem.Core.Constants;
 using TransitSystem.Core.Entities;
 using TransitSystem.Core.Exceptions;
 using TransitSystem.Core.Interfaces;
@@ -22,7 +23,7 @@ public class BusServiceTests
     [Theory]
     [InlineData(0)]
     [InlineData(-5)]
-    [InlineData(BusService.MaxHistoryMinutes + 1)]
+    [InlineData(BusHistory.MaxMinutes + 1)]
     [InlineData(int.MaxValue)]
     public async Task Positions_invalid_minutes_is_bad_request(int minutes)
     {
@@ -34,7 +35,7 @@ public class BusServiceTests
     [Theory]
     [InlineData(1)]
     [InlineData(30)]
-    [InlineData(BusService.MaxHistoryMinutes)]
+    [InlineData(BusHistory.MaxMinutes)]
     public async Task Positions_valid_minutes_reads_history(int minutes)
     {
         var before = DateTime.UtcNow;

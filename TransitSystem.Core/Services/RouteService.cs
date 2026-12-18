@@ -39,7 +39,7 @@ public class RouteService : IRouteService
         {
             Code = code,
             Name = request.Name.Trim(),
-            Color = request.Color // boşsa veritabanı varsayılanı (#1976d2) kullanılır
+            Color = request.Color // boşsa veritabanı varsayılanı kullanılır
         };
 
         // Her hattın bir gidiş, bir dönüş yönü olur.

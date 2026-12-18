@@ -1,6 +1,8 @@
+export const BUS_ICON_SIZE = 34
+
 // Üstten görünüm, önü yukarı (kuzey) bakar. Renk --bus-color ile verilir.
 export const BUS_SVG = `
-  <svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true">
+  <svg viewBox="0 0 34 34" width="${BUS_ICON_SIZE}" height="${BUS_ICON_SIZE}" aria-hidden="true">
     <rect x="7.5" y="6" width="3" height="3" rx="1" style="fill: var(--bus-color)" />
     <rect x="23.5" y="6" width="3" height="3" rx="1" style="fill: var(--bus-color)" />
     <rect x="10" y="2" width="14" height="30" rx="3.5" style="fill: var(--bus-color)" stroke="#ffffff" stroke-width="2" />
